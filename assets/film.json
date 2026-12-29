@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "name": "栖川学院",
+  "author": "Polaris_Limerence",
+  "tool_credit": "Polaris_Limerence",
+  "video": {
+    "title": "向着图书馆出发",
+    "subtitle": "沿中轴线走到学思楼",
+    "width": 1280, "height": 720, "fps": 24,
+    "shots": [
+      {"type": "camera", "camera": "总览 · Polaris_Limerence", "caption": "双校区", "duration": 2},
+      {"type": "path", "caption": "从南门进入", "duration": 4, "poses": [
+        {"eye": [0,-60,9], "look": [0,-37,4], "lens": 26},
+        {"eye": [0,-48,6], "look": [0,-37,4], "lens": 23}
+      ]},
+      {"type": "flight", "duration": 6, "anchors": ["A04", [0,3,0], "A01"], "heights": [27,36,45]},
+      {"type": "reveal", "target": "A02", "duration": 4, "caption": "学思楼"}
+    ],
+    "labels": [
+      {"start": 6.2, "end": 8.1, "anchor": "A04", "label": "南门"},
+      {"start": 9.1, "end": 11.8, "anchor": "A01", "label": "望川图书馆", "detail": "向北看，立柱之间是主入口。"}
+    ]
+  }
+}

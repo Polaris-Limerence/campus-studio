@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "name": "青屿学堂",
+  "version": "v1.0",
+  "edition": "单楼试建",
+  "author": "Polaris_Limerence",
+  "tool_credit": "Polaris_Limerence",
+  "weather": "cloud",
+  "context_ground": true,
+  "campuses": [
+    {
+      "id": "A",
+      "name": "主校区",
+      "buildings": [
+        {
+          "id": "A01",
+          "name": "明理楼",
+          "center": [0, 0],
+          "size": [19, 14],
+          "use": "teaching",
+          "levels": 2,
+          "storey": 3.6,
+          "style": "brick",
+          "room_names": {"101": "小教室", "203": "研讨室"},
+          "source": "虚构教学示例，尺寸和布局均为演示数据"
+        }
+      ],
+      "roads": [{"kind": "walk", "width": 3.2, "points": [[0, -17], [0, -7]]}],
+      "trees": [[-6,-13], [6,-13]]
+    }
+  ],
+  "video": {
+    "title": "明理楼的一天",
+    "subtitle": "青屿学堂",
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "shots": [
+      {"type": "orbit", "target": "A01", "duration": 4, "caption": "明理楼"},
+      {"type": "walk", "target": "A01", "room": "203", "duration": 20, "caption": "二楼研讨室"}
+    ]
+  }
+}

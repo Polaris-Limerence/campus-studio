@@ -1,0 +1,35 @@
+# Campus Studio · Polaris_Limerence
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-*/
+venv/
+*.tmp
+*.part
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.env*
+/output/
+/dist/
+/projects/
+/renders/
+*.blend*
+*.mp4
+*.mov
+*.mkv
+*.zip
+# Private material never belongs in this source tree.
+*.csk
+*.pem
+*.p12
+*.pfx
+*.key
+*.jks
+*.p8
+*.keystore
+*勿上传*
+!.gitattributes
+!assets/Polaris_Limerence.pub

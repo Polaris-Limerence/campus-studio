@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="brandName">
+  <title id="brandName">Campus Studio · Polaris_Limerence</title>
+  <rect width="64" height="64" rx="15" fill="#123F3D"/>
+  <path d="m9 27 19-10 19 10H9Z" fill="#E9F4E8"/>
+  <path d="M13 32h30M12 48h32M9 53h38" stroke="#E9F4E8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 33v13m8-13v13m8-13v13m8-13v13" stroke="#94C9BA" stroke-width="4"/>
+  <path d="M48 7c.9 7.6 2.9 9.8 10 11-7.1 1.2-9.1 3.4-10 11-1-7.6-3-9.8-10-11 7-1.2 9-3.4 10-11Z" fill="#FFCA72"/>
+</svg>

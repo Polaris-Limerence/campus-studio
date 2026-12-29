@@ -1,0 +1,15 @@
+# Campus Studio · Polaris_Limerence. Keep signed source bytes stable across checkouts.
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.pub text eol=lf
+*.sig text eol=lf
+*.html text eol=lf
+*.yaml text eol=lf
+*.svg text eol=lf
+*.csv -text
+*.png binary
+*.jpg binary

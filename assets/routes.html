@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Polaris_Limerence">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>室内导览 · Campus Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ee;color:#183937;font:15px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+header{background:#153936;color:#eff9f4;display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:23px max(4vw,22px)}
+b{font-weight:650}header b{font-size:20px}header small,small{color:#85c6b6;letter-spacing:.12em}main{max-width:1420px;margin:auto;padding:4vw;display:grid;grid-template-columns:minmax(235px,1fr) minmax(0,3.7fr);gap:3vw}
+h1{font-size:32px;margin:0 0 8px}h2{font-size:18px;margin:0}p{margin:6px 0 16px}#hint,#ref,footer{font-size:13px;color:#577470;overflow-wrap:anywhere}
+label{font-size:14px;font-weight:600;display:block;margin-top:18px}select,input,button{font:inherit;letter-spacing:0;color:inherit;background:white;border-radius:9px;border:1px solid #c3d2ca;padding:8px 10px;max-width:100%}
+input,select{width:100%;margin-top:6px}button{cursor:pointer}button:hover{border-color:#057d6a}button[aria-pressed=true]{background:#17685e;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #eda940}aside{min-width:0}section{min-width:0}
+#rooms{max-height:38vh;overflow:auto;padding:4px;margin:8px -4px}#rooms button{display:block;width:100%;text-align:left;border:0;margin:3px 0;overflow-wrap:anywhere}
+.neat{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#tabs{display:flex;gap:5px;flex-wrap:wrap}article{border:1px solid #d8dfd8;background:#fffefa;border-radius:16px;padding:20px;margin:15px 0;box-shadow:0 5px 20px #07372f05}
+svg{display:block;width:100%;height:auto;max-height:62vh;margin:12px auto}svg g[role=button]{cursor:pointer}svg g[role=button]:hover rect,svg g[role=button]:focus rect{fill:#c7e4d7}
+#stats{font:600 14px/1.5 ui-monospace,monospace;color:#167564}.key{font-size:13px}.key span{margin-right:15px;white-space:nowrap}
+footer{padding:16px max(4vw,22px) 25px;border-top:1px solid #cad7ce}#steps{color:#236b60;font-weight:600}#steps button{border:0;background:#dcece3;font-size:14px;margin-right:6px;margin-bottom:6px}
+@media(max-width:760px){main{display:block;padding:20px}#rooms{display:flex;gap:6px;max-height:98px}#rooms button{flex:0 0 118px;font-size:13px}header small{font-size:10px}h1{font-size:25px}article{padding:12px}aside{margin-bottom:23px}}
+</style>
+<header><b id="brand">室内导览</b><small>CAMPUS STUDIO　/　Polaris_Limerence</small></header>
+<main>
+<aside>
+<h2>找一间房</h2><p id="hint"></p>
+<label>校区与建筑<select id="building"></select></label>
+<label>按房号或用途筛选<input type="search" id="filter" placeholder="例如 205 或 阅览"></label>
+<div id="rooms"></div>
+</aside>
+<section>
+<div class="neat"><h1 id="title"></h1><b id="stats"></b></div>
+<div id="steps"></div>
+<article>
+<div class="neat"><h2 id="level"></h2><div id="tabs"></div></div>
+<svg id="plan" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="可点击的楼层及入口路线"></svg>
+<div class="key"><span style="color:#0c7a63">● 起点</span><span style="color:#ce5527">━ 入口到房间</span><span>▧ 折返楼梯</span><span>可点击房间换目的地</span></div>
+</article>
+<p id="explain"></p><div id="ref"></div>
+</section>
+</main>
+<footer class="neat"><div>建筑局部平面示意，图下为正门。图中不含家具、外加网格和全部墙体。通行采样仅用于模型核查，不能作为实地疏散依据。</div><b id="stamp"></b></footer>
+<script id="data" type="application/json">__CAMPUS_ROUTES__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), doc=JSON.parse($('data').textContent);
+let entries=Object.entries(doc.models).filter(([,m])=>Object.keys(m.rooms).length);
+let room,level=1,model,previous,route,points;
+$('brand').textContent=doc.project+'　/　室内导览';
+$('stamp').textContent=doc.tool+' · '+doc.project_id;
+$('hint').textContent=entries.length+' 栋室内模型　·　'+doc.summary.rooms+' 间房';
+for(const [id,m]of entries){
+  let b=m.building;
+  $('building').add(new Option(b.campus+'　'+id+'　'+b.name,id));
+}
+function control(parent,title,fn,selected=false){
+  let b=document.createElement('button'); b.type='button';b.textContent=title;
+  b.setAttribute('aria-pressed',selected);b.onclick=fn;parent.append(b);return b;
+}
+function change(){
+  model=doc.models[$('building').value];$('filter').value='';
+  let edges={};previous=new Map([['entrance',null]]);
+  for(const [a,b]of model.edges){
+    (edges[a]??=[]).push(b);(edges[b]??=[]).push(a);
+  }
+  let queue=['entrance'];
+  for(const key of queue){
+    for(const v of edges[key]||[])if(!previous.has(v)){previous.set(v,key);queue.push(v)}
+  }
+  choose(Object.keys(model.rooms)[0]);
+}
+function choose(id){
+  room=id;level=model.rooms[id].floor;
+  route=[];let end=model.rooms[id].node;
+  while(end!=null){route.unshift(end);end=previous.get(end)}
+  points=route.map(k=>model.nodes[k]);list();draw();
+}
+function list(){
+  let scroll=$('rooms').scrollTop;
+  $('rooms').replaceChildren();let term=$('filter').value.toLowerCase().trim();
+  for(const [id,r]of Object.entries(model.rooms)){
+    let text=id+'　'+r.label;
+    if(text.toLowerCase().includes(term))control($('rooms'),text,()=>choose(id),id===room);
+  }
+  if(!$('rooms').children.length)$('rooms').textContent='这栋楼中未找到匹配房间';
+  $('rooms').scrollTop=scroll;
+}
+function element(tag,attrs,parent=$('plan'),label){
+  let el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);
+  if(label!=null)el.textContent=label;
+  parent.append(el);return el;
+}
+function draw(){
+  const b=model.building,r=model.rooms[room],map=$('plan');
+  const [w,d]=b.size,scale=Math.max(1,w/34,d/23),margin=2*scale;
+  map.replaceChildren();map.setAttribute('viewBox',[-w/2-margin,-d/2-margin,w+margin*2,d+margin*2+2.6].join(' '));
+  const go=f=>{level=f;draw()};
+  $('title').textContent=room+'　'+r.label;
+  $('level').textContent=b.name+'　'+level+'F';
+  let distance=0;
+  for(let i=1;i<points.length;i++)distance+=Math.hypot(...points[i].slice(0,3).map((v,j)=>v-points[i-1][j]));
+  $('stats').textContent='约 '+distance.toFixed(1)+' m　·　'+points.length+' 个节点';
+  $('tabs').replaceChildren();$('steps').replaceChildren();
+  for(let i=1;i<=b.levels;i++){
+    control($('tabs'),i+'F',()=>go(i),i===level);
+    if(i<=r.floor)control($('steps'),(i===1?'正门 → ':'')+i+'F '+(i===r.floor?'→ '+room:'→ 楼梯 ↑'),()=>go(i));
+  }
+  function box(x,y,width,height,fill,stroke,parent=map){
+    return element('rect',{x,y,width,height,rx:.062,fill,stroke,'stroke-width':.074},parent);
+  }
+  function text(x,y,content,size=.57,fill='#193b38',parent=map){
+    return element('text',{x,y,'text-anchor':'middle',fill,'font-size':size,'font-weight':'600'},parent,content);
+  }
+  box(-w/2,-d/2,w,d,'#f4f4ee','#1b514c');
+  if(b.levels>1){
+    let start=model.nodes['flight-1-0-0'],end=model.nodes['flight-1-landing'];
+    if(start&&end){
+      let low=-end[1]-.34,high=-start[1]+.13;
+      box(-1.75,low,3.5,high-low,'#ffffff','#8eaca4');
+      for(let y=low+.78;y<high;y+=.29)element('line',{x1:-1.72,y1:y,x2:1.72,y2:y,stroke:'#91aca4','stroke-width':.043});
+      text(0,low+.55,'楼梯',.44);
+    }
+  }
+  for(const [id,unit]of Object.entries(model.rooms)){
+    if(unit.floor!==level)continue;
+    let [x0,y0,x1,y1]=unit.extent,cx=(x0+x1)/2,cy=-(y0+y1)/2;
+    let g=element('g',{role:'button',tabindex:0,'aria-label':id+' '+unit.label});
+    box(x0+.04,-y1+.04,x1-x0-.08,y1-y0-.08,id===room?'#ffdfbd':'#dbeae2','#759f95',g);
+    text(cx,cy,id,Math.min(.72*scale,(x1-x0)*.25),undefined,g);
+    let cut=Array.from(unit.label);
+    if(y1-y0>2.2)text(cx,cy+.83,cut.slice(0,9).join('')+(cut.length>9?'…':''),Math.min(.494*scale,(x1-x0)*.085),'#406b61',g);
+    g.onclick=()=>choose(id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(id)}};
+  }
+  for(let i=1;i<points.length;i++){
+    let a=points[i-1],q=points[i];
+    if(a[3]!==level&&q[3]!==level)continue;
+    let line={x1:a[0],y1:-a[1],x2:q[0],y2:-q[1],'stroke-linecap':'round','pointer-events':'none'};
+    element('line',{...line,stroke:'#fff8ed','stroke-width':.27*scale});
+    element('line',{...line,stroke:'#d9592b','stroke-width':.149*scale});
+  }
+  const dot=(p,color)=>element('circle',{cx:p[0],cy:-p[1],r:.241*scale,fill:color,stroke:'#fff','stroke-width':.067,'pointer-events':'none'});
+  if(level===1){dot(points[0],'#0c7a63');text(0,-points[0][1]+1.06,'正门',.587*scale)}
+  if(level===r.floor)dot(points.at(-1),'#ce5527');
+  $('explain').textContent=level>r.floor?'目标在 '+r.floor+' 层。点击上方路线返回相应楼层。':'从正门进入，沿橙线'+(r.floor>1?'通过折返楼梯到 '+r.floor+' 层，':'')+'前往 '+room+'。';
+  let c=model.checks;
+  $('ref').textContent='模型依据　'+b.source+'　·　采样半径 '+c.body_radius+' m　·　最小净高 '+c.min_headroom+' m　·　最小门宽 '+c.min_door+' m';
+}
+$('building').onchange=change;$('filter').oninput=list;
+if(entries.length)change();else{
+  $('title').textContent='当前项目只有外景';$('explain').textContent='如需生成室内路线，请为可进入的楼栋开启 inside。';
+  $('building').disabled=$('filter').disabled=true;
+}
+</script>
+</html>

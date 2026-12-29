@@ -1,0 +1,5 @@
+# Campus Studio · Polaris_Limerence
+# Python 3.10+ on the host. Blender uses its own bundled Python.
+Pillow>=11.2,<14
+imageio-ffmpeg>=0.6,<1
+cryptography>=44,<53

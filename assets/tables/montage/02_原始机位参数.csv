@@ -1,0 +1,4 @@
+﻿机位代号,名称,原焦距mm,机位X(m),机位Y(m),机位Z(m),目标X(m),目标Y(m),目标Z(m),工具署名
+A01,南门远,26,0,-60,9,0,-37,4,Polaris_Limerence
+A02,南门近,26,0,-48,6,0,-37,4,Polaris_Limerence
+B01,运动场,29,252,-24,36,245,35,1,Polaris_Limerence

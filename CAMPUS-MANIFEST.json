@@ -1,0 +1,280 @@
+{
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "046e9ed75ceb8db67b029b4bca15498b262ff0d35fcefc51177221a4dfcc192a",
+      "size": 327
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "dd5ba0b31dd7064056eaa1a9cd9bc20dbf19e9680bda3c7bfca613d2ac2fc4c0",
+      "size": 385
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "fb763ca35a01d3809390cf71e3b9b1e0f79de600f94c9787f21fe209340faafc",
+      "size": 1074
+    },
+    {
+      "path": "README.md",
+      "sha256": "2daf53b7a43104e24b73ab18a71a6b96f94946a42011e8f82f74c877fdd0a3bb",
+      "size": 11049
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "4d0948cbf1f06cdfaae18c4a58e7b17f83cae9ed967fb5ee1f9f67d0570a0ed9",
+      "size": 5800
+    },
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "c9752fbceb1ff07302f104b8392cee9b8d22d632b00e18fcf1a601e4b1793628",
+      "size": 405
+    },
+    {
+      "path": "assets/Polaris_Limerence.pub",
+      "sha256": "e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea",
+      "size": 113
+    },
+    {
+      "path": "assets/campus.svg",
+      "sha256": "887608cebe8c7acc430e52fd564f67f63be924a1ab9bbece985bd1bf66f5f7c3",
+      "size": 587
+    },
+    {
+      "path": "assets/editor.html",
+      "sha256": "e898c96a3ec33bd519b08913d98f14300ef07fbca5315065aa70166f3efb0d68",
+      "size": 28275
+    },
+    {
+      "path": "assets/example.json",
+      "sha256": "a2f92d3fc17578376d224916013577112eb28a4d3406f0d828b4740c50808535",
+      "size": 6834
+    },
+    {
+      "path": "assets/film.json",
+      "sha256": "2ebbffe82632ce45188256fd8574febf030657e990ce2493f7be6a0d5af21957",
+      "size": 1002
+    },
+    {
+      "path": "assets/layout.json",
+      "sha256": "9a27be77f2ac9bdf264a0c5ccdcdeba882e1f8fb3954095fd36729a72832f480",
+      "size": 13976
+    },
+    {
+      "path": "assets/minimal.json",
+      "sha256": "dcf52316008de34cdd87c2d79f44bc04dac522e5a15127e91fdfd72512f443f2",
+      "size": 1153
+    },
+    {
+      "path": "assets/routes.html",
+      "sha256": "8d43677f4946a65943249bb029e0684f726d52e24b75f505945e21d0450f1a8b",
+      "size": 9690
+    },
+    {
+      "path": "assets/showcase.png",
+      "sha256": "b2f8fbec20a26a1fc3e4528712118539db4343dabe4558f4a247eeb57485f580",
+      "size": 672750
+    },
+    {
+      "path": "assets/tables/flight/01_航拍执行表.csv",
+      "sha256": "f9ace203cffe7ce97e8a25f54a6fb878bf2c301e2720991c3c899c050c52dc52",
+      "size": 370
+    },
+    {
+      "path": "assets/tables/flight/02_楼名时间表_30fps.csv",
+      "sha256": "f98eeddacd52db1cb2abf5e40e2e61b65df9452d86a12d4f1b3c5e1e134529d9",
+      "size": 359
+    },
+    {
+      "path": "assets/tables/flight/03_实拍与模型配对.csv",
+      "sha256": "7161b85708b8f7e463be89b616a69fba8c5b512723f50323319e90ac9d4c4fe1",
+      "size": 224
+    },
+    {
+      "path": "assets/tables/flight/04_取景范围核对.csv",
+      "sha256": "9b27ba897d8ea88b7381e8555530ce01d7027febe28745763c53b28f96b3deab",
+      "size": 105
+    },
+    {
+      "path": "assets/tables/montage/01_逐镜执行表.csv",
+      "sha256": "027954a59def759fa42b7f13c0d13f99cb22669869dbbecee7a9f90fcf708358",
+      "size": 310
+    },
+    {
+      "path": "assets/tables/montage/02_原始机位参数.csv",
+      "sha256": "10c1f4fbb0ff959dfe483f8df93044d21ef4d761ab187623c55b498bf8ea2a5b",
+      "size": 275
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "b75ee83fb1c87c955de049c657a1809d30b680a33e091224c30576eb1b15ffbf",
+      "size": 290
+    },
+    {
+      "path": "references/development.md",
+      "sha256": "aceea87d006a5f4944c81b717199e38f7ed2430867aaf3f97b4c89e699574991",
+      "size": 6584
+    },
+    {
+      "path": "references/inputs.md",
+      "sha256": "912a5fd1b269b42a4f9515a00231d4da9e9738ba5826ea2b0db3095ac6126efe",
+      "size": 9355
+    },
+    {
+      "path": "references/modeling.md",
+      "sha256": "b0160a094bcae32f69783664a004c53076a47c9db6d87b495a85ea3370a230f3",
+      "size": 9997
+    },
+    {
+      "path": "references/signing.md",
+      "sha256": "5f18a1efd4dc7e92e1199bba88742fcc6bda303776a2003b76ca61ab1d2dfa8f",
+      "size": 8060
+    },
+    {
+      "path": "references/video.md",
+      "sha256": "f02fa1117d44a4a4935516b5f18861d8cd996ce591e611603ad1f4c264477392",
+      "size": 11452
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "1b36967132b5d3d69a6c089e8596ce415d582249d9231087e9ea3e8a3701f9cb",
+      "size": 163
+    },
+    {
+      "path": "scripts/accents.py",
+      "sha256": "14bc92be2b210e129304b1776a0b5ae8b5fc4554ab6aedf08a4d31cd371fee8d",
+      "size": 11887
+    },
+    {
+      "path": "scripts/architecture.py",
+      "sha256": "1d53517af71ef73294eebca0fda6e236e0da602da87066232f457007bfeef33d",
+      "size": 23474
+    },
+    {
+      "path": "scripts/blender_film.py",
+      "sha256": "34a322306657ee438f2a9dfd3978f5ff0a73294cebd12ca235c35740d5fc58c8",
+      "size": 14421
+    },
+    {
+      "path": "scripts/blender_job.py",
+      "sha256": "f3cd758cf0af83ec100ec639e2bbcb9265dd612d018c3593d7e6d97116090c98",
+      "size": 16548
+    },
+    {
+      "path": "scripts/blender_mesh.py",
+      "sha256": "3858455c5c4024717c593ae52ff80be8dd96a5a18ff48bed7447c1dd0ba60699",
+      "size": 11563
+    },
+    {
+      "path": "scripts/campus.py",
+      "sha256": "aa752ff1573fdd8ba75fcbcd061c79e881311329aaf48c11a871f256e6326d54",
+      "size": 17365
+    },
+    {
+      "path": "scripts/campus_core.py",
+      "sha256": "547fbbac9cfc7bd1ef9f763710cae92adb9a3b08ff0086515c3d4ffbe47d104f",
+      "size": 21365
+    },
+    {
+      "path": "scripts/distribute.py",
+      "sha256": "0f9ebf35fb4b5e5853a08a82b8f793b4d796e3597c8dee4ff7c2d5d6fada9c15",
+      "size": 3280
+    },
+    {
+      "path": "scripts/film.py",
+      "sha256": "34b65e259cc6bf6fa00d7f5c0cff99dd7c23405aceea25a15e9bef7dedfff7bd",
+      "size": 10983
+    },
+    {
+      "path": "scripts/geometry.py",
+      "sha256": "e740c102b3085b65bd4dd89c5127dfae9010f7f08dd58bcb7953685386a7e1be",
+      "size": 16583
+    },
+    {
+      "path": "scripts/importer.py",
+      "sha256": "e5f89e72152c357ea287efe34fa47ba8727292e9c992d1e52d3e7818ebf0af5a",
+      "size": 12187
+    },
+    {
+      "path": "scripts/landscape.py",
+      "sha256": "64f9b2e8e5f3018a10ffc152e7dad6a558e8285e169e2812cda776a7dca3b768",
+      "size": 10003
+    },
+    {
+      "path": "scripts/layout.py",
+      "sha256": "053d5009af036dc6bb6971227a2f396b79575759171ac027f8702c2196a872ec",
+      "size": 7952
+    },
+    {
+      "path": "scripts/motion.py",
+      "sha256": "b1df998f598dabf33e57368833eb3fd75f3230fffd0cbfdcab5aa79aa6e04ed8",
+      "size": 6236
+    },
+    {
+      "path": "scripts/project.py",
+      "sha256": "fdf5ee9ee94c1b6189c7b8442e83aae96bbb88b95c17932af1dba5e30a973fe3",
+      "size": 4075
+    },
+    {
+      "path": "scripts/provenance.py",
+      "sha256": "9c07589ad26442ee618def9b3f23054939bffcb4a2802b3672eb4d45dd81c43b",
+      "size": 14617
+    },
+    {
+      "path": "scripts/reports.py",
+      "sha256": "9faa8c6ee43c4f53acd480f696d9b529b2a625da0779661169b68a792d1ee101",
+      "size": 6573
+    },
+    {
+      "path": "scripts/runtime.py",
+      "sha256": "e90210ac6146caf92cfd27116878c4c6e89508fa7aa9e786d6e2f6bc8cc12afc",
+      "size": 6818
+    },
+    {
+      "path": "scripts/setup_env.py",
+      "sha256": "7302154b9ee3c98f78129ce1a823aaf7e8d047c6085105c053fab6c4d8e07387",
+      "size": 2893
+    },
+    {
+      "path": "scripts/story.py",
+      "sha256": "74ef5231ba43c896646f687a5d546b983f0244927234aa62045e8bfa0d8fbc28",
+      "size": 17973
+    },
+    {
+      "path": "scripts/surfaces.py",
+      "sha256": "7e11777b5fa1a277452cbcee326def841e1d374c5205791399228dc535df4fa8",
+      "size": 14745
+    },
+    {
+      "path": "scripts/titles.py",
+      "sha256": "aa01c804d40448441706f91efb26b31d00a162efa46558a0445897c24f56d4e6",
+      "size": 15567
+    },
+    {
+      "path": "tests/smoke.py",
+      "sha256": "6e5ea000414e8be6aebc85c9ae20928b5d5c1e0e116ee119b6d1c05bbaadd2be",
+      "size": 3265
+    },
+    {
+      "path": "tests/test_building.py",
+      "sha256": "335e1f37791c8c18f13bc7d98abf89c85ab7898aa6e841d084b9a6e5aef942d3",
+      "size": 8309
+    },
+    {
+      "path": "tests/test_release.py",
+      "sha256": "6e245399d78a4e7a44bdc2ae4460e3d5c2089424ca98eb722991a892d6f847b8",
+      "size": 7279
+    },
+    {
+      "path": "tests/test_video.py",
+      "sha256": "54a5a3ab23abb922cdf67f6c7e73c2c58a3e9737f1d0f57841e6d0a3daf95192",
+      "size": 8426
+    }
+  ],
+  "format": "campus-studio/1",
+  "mark": "Polaris_Limerence",
+  "public_key_sha256": "e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea",
+  "signature": "ed25519",
+  "tool_version": "1.0.0",
+  "type": "skill"
+}

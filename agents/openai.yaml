@@ -1,0 +1,7 @@
+# Campus Studio · Polaris_Limerence
+interface:
+  icon_small: "./assets/campus.svg"
+  brand_color: "#12635A"
+  display_name: "校园建模与介绍片"
+  short_description: "从校园地图制作可漫游的 Blender 模型、校园航拍和实拍对照介绍片"
+  default_prompt: "使用 $campus-studio 根据校园地图制作米制模型和带楼名的学校介绍视频，先检查比例与资料。"

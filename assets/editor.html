@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Polaris_Limerence">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>描图工作台 · Campus Studio</title>
+<style>
+:root{--paper:#fafbf7;--ink:#143936;--green:#12635a;--muted:#56756f;--line:#d8e1d9;--yellow:#ffc768}
+*{box-sizing:border-box}body{color:var(--ink);margin:0;font:14px/1.45 "Segoe UI","Microsoft YaHei",sans-serif;background:#eef2ec}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:630px;height:100dvh}
+header,footer,.row,.actions,#modes{display:flex;align-items:center;gap:8px}
+header,footer{padding:12px 20px;justify-content:space-between;flex-wrap:wrap}header{color:#fffcf5;background:var(--ink)}
+header .logo{display:flex;gap:12px;align-items:center}#word{font-weight:650;font-size:17px;letter-spacing:.05em}small{font-size:12px;font-weight:500}
+header small{color:#aad8c9;display:block;letter-spacing:.05em}button,input,select,textarea,.button{border:1px solid #cedad1;background:#fffefa;border-radius:7px;padding:7px 9px;font:inherit;color:inherit;max-width:100%;min-width:0}
+button,.button{font-weight:600;cursor:pointer;user-select:none}button:hover,.button:hover{border-color:#20766d;background:#edf8f1}
+input,select,textarea{width:100%;margin-top:4px}input[type=checkbox]{width:auto;accent-color:var(--green);vertical-align:middle}
+button[aria-pressed=true],.go{background:var(--green);border-color:var(--green);color:white}.go:hover{background:var(--ink)}header button,header .button{color:var(--ink);background:#e1ebe4;border-color:transparent}#download{background:var(--yellow)}
+button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,.button:focus-within{outline:3px solid #eb9f38}
+main{display:grid;grid-template-columns:minmax(235px,18vw) 1fr minmax(258px,19vw);min-height:0}
+aside{background:var(--paper);padding:0 16px;overflow:auto}section,details{padding:16px 0;border-bottom:1px solid var(--line)}
+h2,summary{font-size:14px;font-weight:650;margin:0 0 8px;letter-spacing:.02em}summary{cursor:pointer}
+h2 span{color:var(--muted);font-size:12px;font-weight:500}
+label{font-size:13px;color:#315b54;display:block;margin-top:10px}
+.row>*{flex:1}.row input{min-width:0}p{font-size:12px;margin:9px 0;color:var(--muted)}
+#wrapper{position:relative;overflow:hidden;background-color:#e4eae2;background-image:radial-gradient(#aabeb6 .8px,transparent .8px);background-size:16px 16px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#bar,#tip{position:absolute;left:12px;right:12px;padding:9px 10px;background:#fafbf7f5;box-shadow:0 3px 17px #163b3721;border-radius:10px;border:1px solid #d7dfd6}
+#bar{top:12px}#modes{display:flex;gap:4px;flex-wrap:wrap}#modes button{flex:auto;padding:6px 8px;font-size:13px}
+#tip{bottom:12px;padding:12px 16px;pointer-events:none}#hint{font-weight:650}#sub{font-size:12px;color:var(--muted);display:block;margin-top:4px}
+#items{display:grid;gap:4px;max-height:29vh;overflow:auto}#items button{text-align:left;overflow-wrap:anywhere;font-size:13px}
+#items button:not([aria-pressed=true]){background:transparent;border:1px solid transparent}
+#items button:hover{border-color:var(--green)}.actions{flex-wrap:wrap;margin-top:12px}.actions button{flex:auto}
+#coords,.tag{font-family:Consolas,monospace;font-size:12px}#diag{color:#84521f;background:#ffe8bd;padding:8px 10px;border-radius:7px;font-size:12px}
+#diag:empty{display:none}#scale{margin:7px 0;font-size:13px;color:#096956}#coords{color:var(--green)}
+footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:var(--paper)}.danger{color:#913c26}.ghost{background:transparent}
+#popup{display:none;position:fixed;top:80px;left:50%;transform:translateX(-50%);max-width:560px;background:#fff2ca;color:#6b391d;padding:12px 20px;border:1px solid #e2a064;border-radius:12px;z-index:3}
+[hidden]{display:none!important}
+@media(max-width:970px){main{grid-template-columns:212px 1fr 225px}aside{padding:0 11px}#modes button{padding:4px 5px}footer{padding:6px 14px}header{padding:10px 14px}}
+@media(max-width:750px){body{height:auto;display:block}main{display:flex;flex-direction:column}aside{overflow:visible;padding:0 20px}#wrapper{height:72vh;min-height:470px}header{gap:10px}#bar{left:7px;right:7px}#items{max-height:115px}details{padding:8px 0}}
+</style>
+</head>
+<body>
+<header><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 28V8L14 3L22 7L31 3V24L22 30L14 26Z" fill="none" stroke="#9acabe" stroke-width="2"/><path d="M14 3V26M22 7V30" stroke="#9acabe"/><circle cx="15" cy="14" r="5" fill="#ffc768"/></svg><div><div id="word">校园描图工作台</div><small>Campus Studio　/　Polaris_Limerence</small></div></div>
+<div class="row" style="flex-wrap:wrap"><label class="button" style="margin:0;flex:auto">载入 JSON<input hidden id="reload" type="file" accept=".json"></label><button id="undo" style="flex:auto">撤销</button><button id="download" style="flex:auto">导出 project.json ↓</button></div></header>
+<main>
+<aside>
+<section>
+<h2>01　地图与位置</h2>
+<select id="site" aria-label="切换校区"></select>
+<label>校区名称<input id="siteName" maxlength="64"></label>
+<div class="actions"><label class="button" style="margin:0">选择本地底图<input hidden id="image" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="fit">居中</button></div>
+<label>当前标尺起点在项目中的位置<select id="crs"><option value="offset">项目偏移（米）</option><option value="location">WGS84 经纬度</option></select></label>
+<div class="row"><label><span id="lx">东向 X</span><input id="ox" type="number" step="any"></label><label><span id="ly">北向 Y</span><input id="oy" type="number" step="any"></label></div>
+<label id="lz">高度（米）<input id="oz" type="number" step="any" value="0"></label>
+<p>多校区使用同一个坐标基准。第一校区可设原点，其他校区需填写实际位置。</p>
+</section>
+<section>
+<h2>02　比例与方向</h2>
+<div class="row"><label>距离（米）<input type="number" id="meters" min=".1" step="any" value="100"></label><label>方位角（°）<input type="number" id="bearing" value="90" step="any"></label></div>
+<p>选择“标尺”，点起点和终点。方位角从正北顺时针计算，正东为 90°。</p>
+<label>复核线实际距离（米）<input type="number" id="known" min=".01" step="any" value="50"></label>
+<div id="scale"></div><div id="diag"></div>
+</section>
+<details><summary>项目、版本与署名</summary>
+<label>学校<input id="name"></label><label>作者<input id="author"></label><label>版本<input id="version"></label><label>版本说明<input id="edition"></label>
+<label>天气<select id="weather"><option value="clear">晴天</option><option value="cloud">多云</option><option value="overcast">阴天</option><option value="mist">薄雾</option><option value="sunset">日落</option><option value="rain">雨后</option><option value="night">夜晚</option></select></label></details>
+</aside>
+<div id="wrapper">
+<canvas id="map" tabindex="0" aria-label="在地图上点选标尺、建筑及道路。滚轮缩放，拖动平移。"></canvas>
+<div id="bar"><div id="modes"></div></div>
+<div id="tip"><div id="hint" aria-live="polite"></div><span id="sub">滚轮缩放　·　拖动平移　·　Enter 完成　·　Esc 取消</span></div>
+</div>
+<aside>
+<section>
+<h2 id="attr">03　建筑属性</h2>
+<div id="building">
+<div class="row"><label>编号<input id="code" maxlength="24"></label><label>类型<select id="use"></select></label></div>
+<label>楼名<input id="label" placeholder="例如 逸夫楼" maxlength="58"></label>
+<div class="row"><label>层数<input id="levels" type="number" value="3" min="1" max="90"></label><label>层高（米）<input id="storey" type="number" value="3.6" min="2.8" max="6.2" step=".1"></label></div>
+<div class="row"><label>立面<select id="style"><option value="stone">浅石材</option><option value="brick">红砖</option><option value="white">白墙</option><option value="slate">蓝灰</option><option value="sand">砂岩</option></select></label>
+<label>屋面<select id="roof"><option value="flat">平顶</option><option value="pitch">双坡</option></select></label></div>
+<label><input id="inside" type="checkbox" checked> 生成可进入的房间和楼梯</label>
+<label>依据或来源<textarea id="source" rows="2" maxlength="800" placeholder="图上量取，层数待核"></textarea></label>
+</div>
+<div id="road" hidden><label>宽度（米）<input id="roadWidth" type="number" min="1" max="85" value="8" step=".5"></label></div>
+<div id="hintRight"></div>
+<div class="actions"><button class="go" id="finish">完成线段</button><button id="cancel">取消</button><button id="remove" class="danger" hidden>移除</button></div>
+</section>
+<section>
+<h2>本校区标注　<span id="count"></span></h2>
+<div id="items"></div><p id="metric"></p>
+</section>
+<p>网页不会自动保存。离开前导出 JSON，保存在项目目录。再次打开时用“载入 JSON”继续。</p>
+</aside>
+</main>
+<footer><span id="coords">—</span><span id="state"></span><span>Polaris_Limerence　·　本地工作台</span></footer>
+<div id="popup" role="alert"></div>
+<script id="project" type="application/json">__CAMPUS_PROJECT__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');
+let pr=JSON.parse($('project').textContent),index=0,mode='scale',points=[],selection=-1,history=[],dirty=false;
+let photo=null,images=new Map(),factor=1,px=0,py=0,W=1,H=1,drag,hover,timer,editing=false;
+const site=()=>pr.campuses[index];
+const names={select:'选择',scale:'标尺',check:'复核线',building:'楼栋',street:'车道',walk:'步道',water:'水体',tree:'树木'};
+const useNames={teaching:'教学楼',dorm:'宿舍',library:'图书馆',lab:'实验楼',office:'办公楼',canteen:'食堂',hall:'报告厅',sports:'体育馆',gate:'校门',street:'街边楼',park:'运动场'};
+const colors={building:'#d65726',street:'#263c51',walk:'#996609',water:'#0087a7',tree:'#1f8053',scale:'#b63361',check:'#723399',select:'#036552'};
+for(const [k,v] of Object.entries(useNames))$('use').add(new Option(v,k));
+for(const [k,v]of Object.entries(names)){
+  const btn=document.createElement('button');btn.textContent=v;btn.dataset.mode=k;
+  btn.onclick=()=>changeMode(k);$('modes').append(btn);
+}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const formatted=v=>Number(v.toFixed(3));
+const at=e=>{let b=canvas.getBoundingClientRect();return [formatted((e.clientX-b.left-px)/factor),formatted((e.clientY-b.top-py)/factor)]};
+const screen=a=>[px+a[0]*factor,py+a[1]*factor];
+function flash(s){$('popup').style.display='block';$('popup').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('popup').style.display='none',5800)}
+function num(id,low=-1e7,high=1e7){
+  let v=$(id).valueAsNumber;
+  if(!Number.isFinite(v)||v<low||v>high)throw new Error('请检查数值范围 '+low+' 到 '+high);
+  return v;
+}
+function run(fn){try{fn()}catch(e){flash(e.message)}}
+function changed(){
+  history.push({p:clone(pr),i:index});if(history.length>45)history.shift();
+  dirty=true;$('state').textContent='有更改，请导出保存';$('undo').disabled=false;
+}
+function cal(){let s=site().calibration;return s?s.meters/dist(s.origin,s.reference):0}
+function footprint([a,b,c]){
+  if(!c)return [a,b].filter(Boolean);
+  const u=b[0]-a[0],v=b[1]-a[1],k=(-(c[0]-a[0])*v+(c[1]-a[1])*u)/(u*u+v*v||1);
+  return [a,b,[b[0]-k*v,b[1]+k*u],[a[0]-k*v,a[1]+k*u]];
+}
+function size(item){
+  let [a,b,,d]=footprint(item.points);
+  return d&&cal()?(dist(a,b)*cal()).toFixed(2)+' × '+(dist(a,d)*cal()).toFixed(2)+' m':'';
+}
+function autoCode(){
+  const used=new Set(pr.campuses.flatMap(c=>[c.id,...(c.buildings||[]).map(b=>b.id),...(c.annotations||[]).map(b=>b.id)]).map(x=>String(x).toLowerCase()));
+  for(let i=1;i<10000;i++){
+    const id=site().id+String(i).padStart(2,'0');
+    if(!used.has(id.toLowerCase()))return id;
+  }
+  return '';
+}
+function setImage(){
+  const ref=images.get(index)||site().map;
+  photo=null;
+  if(!ref||(!images.has(index)&&(/^[a-z]+:|^[/\\]|\.\./i.test(ref)))){fit();return}
+  const candidate=new Image();photo=candidate;
+  candidate.onload=()=>{if(photo===candidate)fit()};
+  candidate.onerror=()=>{if(photo===candidate){photo=null;flash('无法显示底图，请点“选择本地底图”。');fit()}};
+  candidate.src=ref;
+}
+function fit(){
+  let w=photo?.naturalWidth||1600,h=photo?.naturalHeight||1050;
+  factor=Math.min(Math.max(30,W-32)/w,Math.max(30,H-190)/h);
+  px=(W-w*factor)/2;py=(H-h*factor)/2+2;paint();
+}
+function redraw(){
+  const box=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2);
+  W=box.width;H=box.height;canvas.width=Math.round(ratio*W);canvas.height=Math.round(ratio*H);
+  ctx.setTransform(ratio,0,0,ratio,0,0);fit();
+}
+function label(point,text,fill){
+  ctx.font='600 12px "Microsoft YaHei",sans-serif';
+  let [x,y]=screen(point),size=ctx.measureText(text).width+12;
+  ctx.fillStyle=fill;ctx.fillRect(x-size*.5,y-26,size,20);
+  ctx.fillStyle='white';ctx.fillText(text,x-size*.5+6,y-12);
+}
+function stroke(points,color,width,close,fill){
+  if(!points.length)return;
+  ctx.beginPath();points.map(screen).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  if(close)ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function show(item,active=false){
+  let type=item.kind||'building',pts=item.points;
+  if(!pts||!pts.length)return;
+  const color=active?'#087063':colors[type],shape=type==='building'?footprint(pts):pts;
+  if(type==='street'||type==='walk')stroke(shape,color+'63',Math.max(3,(item.width||5)*factor/(cal()||1)),false);
+  if(type!=='tree'){
+    let area=(type==='water'||type==='building')&&shape.length>2;
+    stroke(shape,'#ffffffc7',active?5:4,area,area?color+'40':null);
+    stroke(shape,color,active?3:1.9,area);
+    if(type==='building'&&shape.length>1){
+      stroke(pts.slice(0,2),'#ffc44b',4,false);
+      let [a,b]=pts;label([(a[0]+b[0])/2,(a[1]+b[1])/2],item.id||size(item)||'正面',color);
+    }
+  }
+  for(const p of pts){
+    const [x,y]=screen(p);ctx.beginPath();
+    ctx.arc(x,y,type==='tree'?6:active?5:3.6,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.stroke();
+  }
+}
+function paint(){
+  ctx.clearRect(0,0,W,H);ctx.lineJoin='round';ctx.lineCap='round';
+  if(photo?.naturalWidth)ctx.drawImage(photo,px,py,photo.naturalWidth*factor,photo.naturalHeight*factor);
+  else if(!site().annotations?.length){
+    ctx.fillStyle='#416259';ctx.font='600 15px "Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText('选择本地底图，或在空白网格上练习',W*.5,H*.5);ctx.textAlign='start';
+  }
+  (site().annotations||[]).forEach((v,j)=>show(v,j===selection));
+  const s=site().calibration;
+  if(s){
+    show({kind:'scale',points:[s.origin,s.reference]});label(s.origin,'起点',colors.scale);label(s.reference,s.meters+' m',colors.scale);
+    for(const q of s.checks||[]){show({kind:'check',points:[q.a,q.b]});label(q.b,(cal()*dist(q.a,q.b)).toFixed(2)+' m',colors.check)}
+  }
+  if(points.length){
+    let t=points.slice();
+    if(hover&&mode!=='tree')t.push(hover);
+    show({kind:mode,points:t,width:Number($('roadWidth').value)||3},true);
+  }
+  if(cal()){
+    const unit=cal()/factor,base=Math.pow(10,Math.floor(Math.log10(92*unit)));
+    const seg=base*([5,2,1].find(k=>k*base<=92*unit)||1),size=seg/unit;
+    let y=H-101;
+    ctx.fillStyle='#173b37';ctx.fillRect(14,y-22,size+18,25);
+    ctx.fillStyle='#fffbec';ctx.font='12px sans-serif';ctx.fillText(formatted(seg)+' m',22,y-9);ctx.fillRect(23,y-4,size,2);
+  }
+}
+const minimum={scale:2,check:2,building:3,water:3,street:2,walk:2,tree:1};
+function hint(){
+  const list={
+    scale:['请点标尺起点，这里也是当前校区的坐标原点。','请点标尺终点。确认左侧距离和方位角。'],
+    check:['再找一段已知长度，点复核线起点。','点复核线终点，查看左侧误差。'],
+    building:['点正面左角。黄色边代表入口侧。','点正面右角。','点后墙任一点，自动拟合矩形并加入列表。'],
+    tree:['每点一次放一棵树。'],
+    select:['点标注的控制点选择，在右侧修改属性。可拖动选中对象的控制点。']
+  };
+  $('hint').textContent=list[mode]?.[points.length]||('已点 '+points.length+' 个点，至少 '+minimum[mode]+' 个。按 Enter 或“完成线段”收尾。');
+  $('finish').disabled=selection<0&&points.length<(minimum[mode]||Infinity);
+  $('finish').textContent=selection>=0?'应用修改':'完成线段';
+  $('remove').hidden=selection<0;
+  let current=selection>=0?(site().annotations[selection].kind||'building'):mode;
+  $('building').hidden=current!=='building';$('road').hidden=!['walk','street'].includes(current);
+  $('attr').textContent=selection>=0?'03　编辑标注':'03　'+(names[current]||'绘制')+'工具';
+}
+function useChanged(){
+  let outside=['gate','street','park'].includes($('use').value);
+  $('inside').disabled=outside;
+  if(outside)$('inside').checked=false;
+  $('levels').disabled=['gate','park'].includes($('use').value)
+}
+function changeMode(kind){
+  mode=kind;selection=-1;points=[];hover=null;
+  for(const el of $('modes').children)el.setAttribute('aria-pressed',kind===el.dataset.mode);
+  if(mode==='building'){$('code').value=autoCode();$('label').value=''}
+  if(mode==='walk'||mode==='street')$('roadWidth').value=mode==='walk'?3:8;
+  update();useChanged()
+}
+function selectItem(i){
+  changeMode('select');selection=i;let v=site().annotations[i];
+  if((v.kind||'building')==='building'){
+    $('code').value=v.id;$('use').value=v.use||'teaching';$('label').value=v.name||v.id;
+    $('levels').value=v.levels||1;$('storey').value=v.storey||3.6;
+    $('style').value=v.style||'stone';$('roof').value=v.roof||'flat';
+    $('inside').checked=v.inside!==false;$('source').value=v.source||'';useChanged()
+  }else if(v.width)$('roadWidth').value=v.width;
+  update()
+}
+function update(){
+  let s=site().calibration,items=site().annotations||[];
+  $('items').replaceChildren();$('count').textContent=items.length;
+  let changes=[];
+  if(s){
+    $('scale').textContent=cal().toPrecision(5)+' m / px';
+    for(let q of s.checks||[]){
+      let error=(cal()*dist(q.a,q.b)/q.meters-1)*100;
+      changes.push('复核偏差 '+error.toFixed(2)+'%'+(Math.abs(error)>3?'，请检查地图变形':''));
+    }
+  }else $('scale').textContent='未设置标尺';
+  if(pr.campuses.length>1&&!(site().offset||site().location))changes.push('此校区还需要定位。');
+  $('diag').textContent=changes.join('　');
+  let n=0;
+  for(let [i,v]of items.entries()){
+    const row=document.createElement('button'),kind=v.kind||'building';
+    row.textContent=kind==='building'?[v.id,v.name,size(v)].join(' '):names[kind]+'　'+v.points.length+' 点';
+    row.onclick=()=>selectItem(i);row.setAttribute('aria-pressed',selection===i);
+    $('items').append(row);if(kind==='building')n++;
+  }
+  $('metric').textContent='已描 '+n+' 栋。另有 '+(site().buildings||[]).length+' 条米制楼栋记录，直接在 JSON 中管理。';
+  hint();paint()
+}
+function commit(){
+  let previous=selection>=0?site().annotations[selection]:null,kind=previous?(previous.kind||'building'):mode;
+  let pts=previous?previous.points:points;
+  if(!(kind in minimum)||pts.length<minimum[kind])throw Error('还没有足够的控制点。');
+  const s=site();
+  if(kind==='scale'){
+    if(dist(...pts)<1)throw Error('标尺太短，请重新选择。');
+    let c={origin:pts[0],reference:pts[1],meters:num('meters',.1,100000),bearing:num('bearing',-360,360),checks:s.calibration?.checks||[]};
+    changed();s.calibration=c;
+  }else if(kind==='check'){
+    if(!s.calibration)throw Error('请先画标尺。');
+    let q={a:pts[0],b:pts[1],meters:num('known',.01,200000)};
+    changed();(s.calibration.checks??=[]).push(q);
+  }else{
+    let item={...previous,kind,points:clone(pts)};
+    if(kind==='building'){
+      let id=$('code').value.trim(),name=$('label').value.trim()||id;
+      if(!/^[A-Za-z][A-Za-z0-9_-]{0,23}$/.test(id))throw Error('编号使用英文字母开头，可含数字和短横线、下划线。');
+      for(let c of pr.campuses){
+        if([c,...(c.annotations||[]),...(c.buildings||[])].some(b=>b!==previous&&b.id?.toLowerCase()===id.toLowerCase()))throw Error('请改用唯一编号');
+      }
+      const [a,b,,d]=footprint(pts);
+      if(Math.min(dist(a,b),dist(a,d))<.1)throw Error('建筑正面与后墙不能重合。');
+      const levels=num('levels',1,90);
+      if(!Number.isInteger(levels))throw Error('层数请填写整数');
+      Object.assign(item,{id,name,use:$('use').value,levels,storey:num('storey',2.8,6.2),style:$('style').value,
+        roof:$('roof').value,inside:$('inside').checked,source:$('source').value.trim().replace(/[\r\n\t]/g,' ')||'底图描绘，尺寸和室内待核实'});
+    }
+    if(kind==='walk'||kind==='street')item.width=num('roadWidth',1,85);
+    changed();s.annotations??=[];
+    if(selection>=0)s.annotations[selection]=item;else s.annotations.push(item);
+    $('code').value=autoCode();$('label').value='';
+  }
+  selection=-1;points=[];hover=null;update();
+}
+function addPoint(p){
+  if(mode==='select')return;
+  if(points.length&&dist(points.at(-1),p)<.1)return;
+  points.push(p);hover=null;
+  if(['building','scale','check','tree'].includes(mode)&&points.length>=minimum[mode]){
+    try{commit()}catch(err){points.pop();flash(err.message)}
+  }
+  hint();paint()
+}
+function positionUI(){
+  let geo=$('crs').value==='location';
+  $('lx').textContent=geo?'经度':'东向 X';$('ly').textContent=geo?'纬度':'北向 Y';
+  const pos=site()[$('crs').value]||[];
+  $('ox').value=pos[0]??'';$('oy').value=pos[1]??'';$('oz').value=pos[2]??0
+}
+function setPosition(){
+  if($('ox').value===''||$('oy').value==='')return;
+  let key=$('crs').value,geo=key==='location',s=site();
+  let p=[num('ox',geo?-180:-100000,geo?180:100000),num('oy',geo?-90:-100000,geo?90:100000),num('oz',-1500,11000)];
+  if(JSON.stringify(s[key])!==JSON.stringify(p)){
+    changed();delete s.offset;delete s.location;s[key]=p;update();
+  }
+}
+function load(){
+  $('site').replaceChildren();pr.campuses.forEach((s,i)=>$('site').add(new Option(s.id+'　'+s.name,i)));
+  $('site').value=index;
+  const s=site();$('siteName').value=s.name;$('crs').value=s.location?'location':'offset';positionUI();
+  for(let field of ['name','author','version','edition','weather'])$(field).value=pr[field]??'';
+  $('meters').value=s.calibration?.meters||100;$('bearing').value=s.calibration?.bearing??90;
+  $('undo').disabled=!history.length;
+  changeMode(s.calibration?'building':'scale');setImage()
+}
+function nearest(p,only){
+  let best=14/factor,hit;
+  for(let [i,v]of (site().annotations||[]).entries()){
+    if(only!==undefined&&i!==only)continue;
+    for(let [j,q]of v.points.entries()){
+      let d=dist(p,q);
+      if(d<best){hit={i,j};best=d}
+    }
+  }
+  return hit
+}
+canvas.onpointerdown=e=>{
+  if(e.button>1)return;
+  canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,u:px,v:py,pressed:mode==='select'&&selection>=0&&e.button===0?nearest(at(e),selection):null}
+};
+canvas.onpointermove=e=>{
+  let p=at(e);
+  if(drag){
+    let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>3||drag.active){
+      if(drag.pressed){
+        if(!drag.active)changed();
+        site().annotations[drag.pressed.i].points[drag.pressed.j]=p;
+      }else{px=drag.u+dx;py=drag.v+dy}
+      drag.active=true;
+    }
+  }else hover=p;
+  $('coords').textContent='X '+p[0].toFixed(1)+'　Y '+p[1].toFixed(1)+' px　·　'+(factor*100).toFixed(0)+'%';
+  paint()
+};
+canvas.onpointerup=e=>{
+  if(!drag)return;
+  const p=at(e),moved=drag.active&&!drag.pressed;let editing=drag.pressed&&drag.active;drag=null;
+  if(editing){update();return}
+  if(moved||e.button!==0)return;
+  if(mode==='select'){let hit=nearest(p);if(hit)selectItem(hit.i);else changeMode('select')}
+  else addPoint(p)
+};
+canvas.onpointercancel=()=>{drag=null};
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();const p=at(e),next=Math.max(.004,Math.min(100,factor*Math.exp(-e.deltaY*.0013)));
+  px+=p[0]*(factor-next);py+=p[1]*(factor-next);factor=next;paint()
+},{passive:false});
+$('finish').onclick=()=>run(commit);
+$('cancel').onclick=()=>changeMode(mode);
+$('fit').onclick=fit;
+$('remove').onclick=()=>{if(selection>=0){changed();site().annotations.splice(selection,1);changeMode('select')}};
+$('undo').onclick=()=>{
+  if(points.length){points.pop();hint();paint();return}
+  let h=history.pop();if(!h)return;
+  pr=h.p;index=h.i;dirty=true;load()
+};
+$('use').onchange=()=>{$('inside').checked=true;useChanged()};
+$('site').onchange=()=>{index=Number($('site').value);load()};
+$('siteName').onchange=()=>{changed();site().name=$('siteName').value.trim();$('site').options[index].text=site().id+'　'+site().name};
+for(let k of ['name','author','version','edition','weather'])$(k).onchange=()=>{changed();pr[k]=$(k).value.trim()};
+for(let k of ['meters','bearing'])$(k).onchange=()=>run(()=>{
+  if(!site().calibration)return;
+  let meters=num('meters',.1,100000),bearing=num('bearing',-360,360);
+  changed();Object.assign(site().calibration,{meters,bearing});update()
+});
+$('crs').onchange=()=>{positionUI();flash('请填写新基准下的两个坐标值。')};
+for(let k of ['ox','oy','oz'])$(k).onchange=()=>run(setPosition);
+$('image').onchange=()=>{
+  let f=$('image').files[0];if(!f)return;
+  if(images.has(index))URL.revokeObjectURL(images.get(index));
+  images.set(index,URL.createObjectURL(f));setImage();
+  flash('底图只在当前页面预览。请使用原图像素，不要更换为裁剪版。再次打开时可重新选图。');$('image').value='';
+};
+$('reload').onchange=async()=>{
+  let f=$('reload').files[0];if(!f)return;
+  try{
+    const fresh=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+    if(!fresh||fresh.schema!==1||!Array.isArray(fresh.campuses)||!fresh.campuses.length||
+        fresh.campuses.some(c=>!c||!c.id||!c.name))throw Error('需要 schema 1 校园项目 JSON。');
+    if(dirty&&!confirm('有尚未导出的更改，确定载入另一份项目吗？'))return;
+    pr=fresh;images.forEach(p=>URL.revokeObjectURL(p));images.clear();index=0;history=[];dirty=false;
+    $('state').textContent='已载入 '+f.name;load();
+  }catch(err){flash('载入失败　'+err.message)}
+  finally{$('reload').value=''}
+};
+$('download').onclick=()=>run(()=>{
+  if(points.length)throw Error('请先完成线段，或取消当前未完成的标注。');
+  if(selection>=0)commit();
+  if(($('ox').value==='')!==($('oy').value===''))throw Error('请把两个位置值都填写完整。');
+  setPosition();
+  if(!site()[$('crs').value]&&(site().offset||site().location))throw Error('当前选择的坐标系与保存的位置不一致。请填好坐标或切回原基准。');
+  pr.tool_credit='Polaris_Limerence';
+  const blob=new Blob([JSON.stringify(pr,null,2)+'\n'],{type:'application/json'});
+  let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  dirty=false;$('state').textContent='已导出。请把下载文件放回项目目录。'
+});
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  if(e.key==='Escape')changeMode(mode);
+  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('finish').disabled)run(commit);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
+});
+window.addEventListener('beforeunload',e=>{if(dirty||points.length){e.preventDefault();e.returnValue=''}});
+new ResizeObserver(redraw).observe(canvas);load();redraw();
+</script>
+</body>
+</html>
