@@ -17,8 +17,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "2daf53b7a43104e24b73ab18a71a6b96f94946a42011e8f82f74c877fdd0a3bb",
-      "size": 11049
+      "sha256": "8eb0d40a368233ea60887243b4696babd978a8bd855ebb92b23c18a1f54fb778",
+      "size": 12409
     },
     {
       "path": "SKILL.md",
@@ -54,6 +54,36 @@
       "path": "assets/film.json",
       "sha256": "2ebbffe82632ce45188256fd8574febf030657e990ce2493f7be6a0d5af21957",
       "size": 1002
+    },
+    {
+      "path": "assets/jinghu/CREDITS.md",
+      "sha256": "30dff531af8b0171aa7c548b46ce1fce5febb58e05232ae6cf323936f51f9fa8",
+      "size": 3714
+    },
+    {
+      "path": "assets/jinghu/jinghu-day.png",
+      "sha256": "ba30422e0b08eaf2637fe26873f2e7a398367e9a203e8d6d0cb53bf82d03ad2c",
+      "size": 2623723
+    },
+    {
+      "path": "assets/jinghu/jinghu-dusk.png",
+      "sha256": "e658ebe3edcb98fd4470b57e2ff784bfadeb1b714c6ff0f3a8242329f5cbc982",
+      "size": 2512508
+    },
+    {
+      "path": "assets/jinghu/jinghu-night.png",
+      "sha256": "66f2474ed3f746644f7f67e4a85cbf98d91e2384ef0776763408c63a703ea0ae",
+      "size": 2021459
+    },
+    {
+      "path": "assets/jinghu/jinghu-rain.png",
+      "sha256": "96f106ff2cd638fdb68246b86393a2aa3768b599596ed42c11e2aa0d43ba8292",
+      "size": 2454961
+    },
+    {
+      "path": "assets/jinghu/jinghu-sunset.jpg",
+      "sha256": "064fe5a65f616c9421fa910a405edd1cc5ffbbe394c49df95f2608d0d07be1db",
+      "size": 675427
     },
     {
       "path": "assets/layout.json",

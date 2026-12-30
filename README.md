@@ -6,6 +6,20 @@
 
 [第一次使用](#第一次使用)　[用自己的地图](#用自己的地图)　[已有模型直接拍片](#已有模型直接拍片)　[验签](#署名与验签)　[English](#english-quick-start)
 
+[下载 v1.0.0](https://github.com/Polaris-Limerence/campus-studio/releases/tag/v1.0.0)　[双校区示例](https://github.com/Polaris-Limerence/campus-studio/releases/download/v1.0.0/campus-studio-demo-public-v1.0.0.zip)　[28 秒样片](https://github.com/Polaris-Limerence/campus-studio/releases/download/v1.0.0/campus-studio-preview-v1.0.0.mp4)
+
+[![晚霞映在镜湖上，雨母校区图书馆的灯光沿湖岸亮起](assets/jinghu/jinghu-sunset.jpg)](assets/jinghu/jinghu-sunset.jpg)
+
+**南华大学 · 雨母校区镜湖图书馆**　[Polaris_Limerence · 画面与素材署名](assets/jinghu/CREDITS.md)
+
+| 日间 | 雨中 |
+| :---: | :---: |
+| [![镜湖图书馆日间，蓝天下的浅色立面与湖面倒影](assets/jinghu/jinghu-day.png)](assets/jinghu/jinghu-day.png) | [![雨中的镜湖图书馆，雨丝掠过水面](assets/jinghu/jinghu-rain.png)](assets/jinghu/jinghu-rain.png) |
+| **黄昏** | **夜间** |
+| [![黄昏时图书馆在暖色云层下的轮廓](assets/jinghu/jinghu-dusk.png)](assets/jinghu/jinghu-dusk.png) | [![夜间图书馆，窗灯与湖面的反光](assets/jinghu/jinghu-night.png)](assets/jinghu/jinghu-night.png) |
+
+主图由 Blender Cycles 渲染，四幅对照图取自同一校园项目的 Unreal Engine 实时场景。点击图片可看原图。可运行的示例使用虚构的栖川学院。
+
 ## 可以做什么
 
 | 任务 | 可直接拿到的结果 |
@@ -19,9 +33,7 @@
 
 **精度边界**　图上点位需要已知距离和方向。未测量的立面与室内按用途推定，复杂楼型需要分段或另做细节。测试覆盖生成模型内的预定路线，真实疏散、工程验收及游戏碰撞还需要独立核查。
 
-![虚构的栖川学院双校区示例，展示校门、图书馆、走廊、教学楼、宿舍与操场](assets/showcase.png)
-
-上图由虚构项目生成。想从更小的场景起步，先用 [单楼示例](assets/minimal.json)。只需拍片可用 [现成机位示例](assets/film.json) 或下载 [两套 CSV 模板](assets/tables)。
+[查看栖川学院示例的分镜索引](assets/showcase.png)。想从更小的场景起步，先用 [单楼示例](assets/minimal.json)。只需拍片可用 [现成机位示例](assets/film.json) 或下载 [两套 CSV 模板](assets/tables)。
 
 ## 第一次使用
 
@@ -130,10 +142,10 @@ python scripts/campus.py pack ../校园示例 --out ../校园示例.zip --allow-
 
 ## 贡献与许可
 
-- 源码采用 [MIT](LICENSE)。分发时请保留许可与版权声明。外部地图、字体、照片、音轨、现有模型及其权利由各自来源决定。本仓库只提供虚构示例。
+- 源码采用 [MIT](LICENSE)。分发时请保留许可与版权声明。外部地图、字体、照片、音轨、现有模型及其权利由各自来源决定。仓库首页的镜湖图书馆为作品展示，运行示例采用虚构数据。
 - 在已安装依赖的 venv 下运行 `python -B -m unittest discover -s tests`。完整 Blender 测试方法见 [开发和验证](references/development.md)。
 - 提交问题请附系统、`doctor` 输出、可公开的最小项目、命令和错误末尾。移除私钥、私人路径、受限底图和不便公开的室内信息。
 
 ## English quick start
 
-Campus Studio is a local Codex Skill and Python CLI for metric Blender campuses, room route checks, linked multi-site models, and campus films. Install Python 3.10+, Blender and a CJK font. From this folder run `python scripts/setup_env.py`, `python scripts/campus.py doctor`, then `python scripts/campus.py demo --out ../campus-demo --proof`. Drop `--proof` for continuous motion. Keep outputs outside the repository. The sample school is fictional. Survey and validate geometry before relying on it. The credit **Polaris_Limerence** identifies the toolkit. Verify a signed release with an independently trusted public key. Never upload a signing secret.
+Campus Studio is a local Codex Skill and Python CLI for metric Blender campuses, room route checks, linked multi-site models, and campus films. Install Python 3.10+, Blender and a CJK font. From this folder run `python scripts/setup_env.py`, `python scripts/campus.py doctor`, then `python scripts/campus.py demo --out ../campus-demo --proof`. Drop `--proof` for continuous motion. Keep outputs outside the repository. The library gallery shows a separate campus project. The runnable sample school is fictional. Survey and validate geometry before relying on it. The credit **Polaris_Limerence** identifies the toolkit. Verify a signed release with an independently trusted public key. Never upload a signing secret.
