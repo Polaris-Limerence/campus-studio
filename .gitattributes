@@ -13,3 +13,7 @@
 *.csv -text
 *.png binary
 *.jpg binary
+*.hdr binary
+assets/polirence/*.sig binary
+assets/polirence/*.json binary
+assets/polirence/*.txt binary

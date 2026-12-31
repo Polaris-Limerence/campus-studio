@@ -2,13 +2,13 @@
   "files": [
     {
       "path": ".gitattributes",
-      "sha256": "046e9ed75ceb8db67b029b4bca15498b262ff0d35fcefc51177221a4dfcc192a",
-      "size": 327
+      "sha256": "a02618e25ce2dc2fb781a78733fb1fa9231b96081ff77824d1698f9a4a238882",
+      "size": 431
     },
     {
       "path": ".gitignore",
-      "sha256": "dd5ba0b31dd7064056eaa1a9cd9bc20dbf19e9680bda3c7bfca613d2ac2fc4c0",
-      "size": 385
+      "sha256": "110ab8feac70af7629507c291099451b37bfae73d6c91bc50d5bac4ad56ca2a5",
+      "size": 437
     },
     {
       "path": "LICENSE",
@@ -17,23 +17,18 @@
     },
     {
       "path": "README.md",
-      "sha256": "8eb0d40a368233ea60887243b4696babd978a8bd855ebb92b23c18a1f54fb778",
-      "size": 12409
+      "sha256": "5ac29d4d5777a2b990b7bc9ac3f05b7fb607b157bd0de5a68baffbadd018fa9b",
+      "size": 13854
     },
     {
       "path": "SKILL.md",
-      "sha256": "4d0948cbf1f06cdfaae18c4a58e7b17f83cae9ed967fb5ee1f9f67d0570a0ed9",
-      "size": 5800
+      "sha256": "02b471f73a8ac76ef68036e4d437f55a204f977adbcee7ca77eae169ba57c6b1",
+      "size": 6193
     },
     {
       "path": "agents/openai.yaml",
       "sha256": "c9752fbceb1ff07302f104b8392cee9b8d22d632b00e18fcf1a601e4b1793628",
       "size": 405
-    },
-    {
-      "path": "assets/Polaris_Limerence.pub",
-      "sha256": "e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea",
-      "size": 113
     },
     {
       "path": "assets/campus.svg",
@@ -47,13 +42,43 @@
     },
     {
       "path": "assets/example.json",
-      "sha256": "a2f92d3fc17578376d224916013577112eb28a4d3406f0d828b4740c50808535",
-      "size": 6834
+      "sha256": "52bf85aa26f7e02c8a03a5e57fbbf06edb54e4b40537a4bc64a38e9fa4276bf0",
+      "size": 6928
     },
     {
       "path": "assets/film.json",
       "sha256": "2ebbffe82632ce45188256fd8574febf030657e990ce2493f7be6a0d5af21957",
       "size": 1002
+    },
+    {
+      "path": "assets/flight/aerial_asphalt_01_diff_4k.jpg",
+      "sha256": "d2630ee85a486626711534ea7ce9b1a557e03718d67b7cd456d77e6785f93f37",
+      "size": 9782694
+    },
+    {
+      "path": "assets/flight/brushed_concrete_diff_2k.jpg",
+      "sha256": "5af96604b20e29862b449d86981b196b18ba5cbcb8659c451dd8976411a36130",
+      "size": 3590812
+    },
+    {
+      "path": "assets/flight/concrete_wall_008_diff_2k.jpg",
+      "sha256": "a3eb7b24c5cf6f113ec9b3be8ab1715360ef3cbf4b1699979414e44341f54846",
+      "size": 2666189
+    },
+    {
+      "path": "assets/flight/east8.hdr",
+      "sha256": "109e5f4a36d0796ddd77fd600f4e72845a866fa2dc6da8205c90aafde006cd7c",
+      "size": 43462009
+    },
+    {
+      "path": "assets/flight/evening8.hdr",
+      "sha256": "5d553d29e31e5da9d499fbfabdc8106cbbaa9df9f77277a7228a4a65386ec4bb",
+      "size": 36443481
+    },
+    {
+      "path": "assets/flight/leafy_grass_diff_4k.jpg",
+      "sha256": "0e57a28949211e2f4a728b094598a4470cce25bc07e138b9bae295f97c5d67f1",
+      "size": 18554565
     },
     {
       "path": "assets/jinghu/CREDITS.md",
@@ -87,13 +112,38 @@
     },
     {
       "path": "assets/layout.json",
-      "sha256": "9a27be77f2ac9bdf264a0c5ccdcdeba882e1f8fb3954095fd36729a72832f480",
+      "sha256": "5377bc1aa6f69373f9d987e3c48217bada628205cbffca923d2b53e9f4ee5358",
       "size": 13976
     },
     {
       "path": "assets/minimal.json",
       "sha256": "dcf52316008de34cdd87c2d79f44bc04dac522e5a15127e91fdfd72512f443f2",
       "size": 1153
+    },
+    {
+      "path": "assets/polirence/Polaris_Limerence.pub",
+      "sha256": "ed2da3e7b11f49a0b416bd1548517724def929f150682ee942e5283bfc19b296",
+      "size": 113
+    },
+    {
+      "path": "assets/polirence/PolirenceKit-AI.zip.proof.json",
+      "sha256": "1f6167167a60e7b5b6f1707bf5407614c07daed6ee294ab9f363127aa6d46fbb",
+      "size": 1006
+    },
+    {
+      "path": "assets/polirence/identity.json",
+      "sha256": "da0f6cfa00cc5f3593dc5e5ab81ec6177f9f133eb0e64165d5d1775bf604949f",
+      "size": 3989
+    },
+    {
+      "path": "assets/polirence/identity.sig",
+      "sha256": "da0a7bdd81293d5e193ffddb163849690f60a58aaf6cc8070b417939bb9afe68",
+      "size": 64
+    },
+    {
+      "path": "assets/polirence/recipient.txt",
+      "sha256": "cff1f77cdd1464df5a4fb5094421e408ed52808c0d2f7a38d683d002a1617712",
+      "size": 1960
     },
     {
       "path": "assets/routes.html",
@@ -142,28 +192,33 @@
     },
     {
       "path": "references/development.md",
-      "sha256": "aceea87d006a5f4944c81b717199e38f7ed2430867aaf3f97b4c89e699574991",
-      "size": 6584
+      "sha256": "7e558a30c97a46ed04b3704d535c55fe76a49a5036e3271b8d44273e054bf178",
+      "size": 6694
+    },
+    {
+      "path": "references/flight.md",
+      "sha256": "e58257ff64499fc588997a4034e79021dfc06e96670112575fd2c9d612d68e50",
+      "size": 5798
     },
     {
       "path": "references/inputs.md",
-      "sha256": "912a5fd1b269b42a4f9515a00231d4da9e9738ba5826ea2b0db3095ac6126efe",
-      "size": 9355
+      "sha256": "af5210876dcfb05b7542ac4cde3563a75523d8b643b771afbfa58c85dd3d87b4",
+      "size": 9487
     },
     {
       "path": "references/modeling.md",
-      "sha256": "b0160a094bcae32f69783664a004c53076a47c9db6d87b495a85ea3370a230f3",
-      "size": 9997
+      "sha256": "3a4e45ffdf0c77293c789546ee85844fb1ed044e1e18b6188560ef77db833835",
+      "size": 10129
     },
     {
       "path": "references/signing.md",
-      "sha256": "5f18a1efd4dc7e92e1199bba88742fcc6bda303776a2003b76ca61ab1d2dfa8f",
-      "size": 8060
+      "sha256": "a059b24a0a1b9b23780057060358fb95b0a6345675bb90ed22f341f4a4697ed7",
+      "size": 4353
     },
     {
       "path": "references/video.md",
-      "sha256": "f02fa1117d44a4a4935516b5f18861d8cd996ce591e611603ad1f4c264477392",
-      "size": 11452
+      "sha256": "d7473bf5a842b4715c2590ccbea9da835ec10ae615d97e1068affe375ddc8aae",
+      "size": 11584
     },
     {
       "path": "requirements.txt",
@@ -182,43 +237,63 @@
     },
     {
       "path": "scripts/blender_film.py",
-      "sha256": "34a322306657ee438f2a9dfd3978f5ff0a73294cebd12ca235c35740d5fc58c8",
-      "size": 14421
+      "sha256": "d80f15b7430463692132e67324695571ed0201f579b5f3bc1166d82a51161cd7",
+      "size": 15956
     },
     {
       "path": "scripts/blender_job.py",
-      "sha256": "f3cd758cf0af83ec100ec639e2bbcb9265dd612d018c3593d7e6d97116090c98",
-      "size": 16548
+      "sha256": "f75619b28e560d91228a544bb09a4de1805108b28c96e36e5557293d357584ec",
+      "size": 17221
     },
     {
       "path": "scripts/blender_mesh.py",
-      "sha256": "3858455c5c4024717c593ae52ff80be8dd96a5a18ff48bed7447c1dd0ba60699",
-      "size": 11563
+      "sha256": "89170f19dae44d15a00e549d5e9d34047e4373ea644f870f02720179c890f3b1",
+      "size": 12186
     },
     {
       "path": "scripts/campus.py",
-      "sha256": "aa752ff1573fdd8ba75fcbcd061c79e881311329aaf48c11a871f256e6326d54",
-      "size": 17365
+      "sha256": "bfc7e403e2f667a1dc435738b03ccca5af61b2cf19b9f67e0789f7ae507391b6",
+      "size": 18199
     },
     {
       "path": "scripts/campus_core.py",
-      "sha256": "547fbbac9cfc7bd1ef9f763710cae92adb9a3b08ff0086515c3d4ffbe47d104f",
-      "size": 21365
+      "sha256": "88a6a02f119c0e30252ae98713d2b362e806a6625835c9e2f2ff4a0768d695cd",
+      "size": 22551
     },
     {
       "path": "scripts/distribute.py",
-      "sha256": "0f9ebf35fb4b5e5853a08a82b8f793b4d796e3597c8dee4ff7c2d5d6fada9c15",
-      "size": 3280
+      "sha256": "2f2194a7fa900a85164730d784b9c8595d5de15df6ca762dba95a3315656299a",
+      "size": 3248
     },
     {
       "path": "scripts/film.py",
-      "sha256": "34b65e259cc6bf6fa00d7f5c0cff99dd7c23405aceea25a15e9bef7dedfff7bd",
-      "size": 10983
+      "sha256": "daa1647caa2a15ec5378ba62a986e5f9b87451db3881029d731d63b82d921966",
+      "size": 11182
+    },
+    {
+      "path": "scripts/flight.py",
+      "sha256": "eec5281dcea760bcdcfbc4f78bdefb3550b5dea30a12fe5ccfccf29461afe995",
+      "size": 23118
+    },
+    {
+      "path": "scripts/flight_film.py",
+      "sha256": "8f25c45aa3cf760a4a78f12e08fe988fec9d42ea88a334fb4bc28dc793fd4594",
+      "size": 4819
+    },
+    {
+      "path": "scripts/flight_materials.py",
+      "sha256": "f5662872e04f10dbb2fd33a278823e7d4490be1eaa451426012bd3f3f2bcb750",
+      "size": 13549
+    },
+    {
+      "path": "scripts/flight_nodes.py",
+      "sha256": "445ab638ef8b7cf530115d00d8c7fa3d00f0efad926331c726f2ff40e0cd6d1e",
+      "size": 31575
     },
     {
       "path": "scripts/geometry.py",
-      "sha256": "e740c102b3085b65bd4dd89c5127dfae9010f7f08dd58bcb7953685386a7e1be",
-      "size": 16583
+      "sha256": "3a744f3fe9e143601968f38c6d8339dd130ed8c6495fbfdcbf25f5eb4d6efccc",
+      "size": 16609
     },
     {
       "path": "scripts/importer.py",
@@ -227,8 +302,8 @@
     },
     {
       "path": "scripts/landscape.py",
-      "sha256": "64f9b2e8e5f3018a10ffc152e7dad6a558e8285e169e2812cda776a7dca3b768",
-      "size": 10003
+      "sha256": "177db05f34c7694fb213de801a73b7a69a612b52799db082ba11395c864d0ff0",
+      "size": 10098
     },
     {
       "path": "scripts/layout.py",
@@ -241,24 +316,29 @@
       "size": 6236
     },
     {
+      "path": "scripts/polirence_bridge.py",
+      "sha256": "8b80f1f6329962ec6aaa6b391de2d3ed124bd34d3a4d0ee5ab219e650b808ebf",
+      "size": 9073
+    },
+    {
       "path": "scripts/project.py",
       "sha256": "fdf5ee9ee94c1b6189c7b8442e83aae96bbb88b95c17932af1dba5e30a973fe3",
       "size": 4075
     },
     {
       "path": "scripts/provenance.py",
-      "sha256": "9c07589ad26442ee618def9b3f23054939bffcb4a2802b3672eb4d45dd81c43b",
-      "size": 14617
+      "sha256": "006aec1d1e89e994b033d183430ccb46c653aa9f2601ee1dd7d68c65cacc6c0e",
+      "size": 10115
     },
     {
       "path": "scripts/reports.py",
-      "sha256": "9faa8c6ee43c4f53acd480f696d9b529b2a625da0779661169b68a792d1ee101",
-      "size": 6573
+      "sha256": "6ff1719b2f21c529d1b2dd334b4123cb57fe3dcdb1392fbddcc76c4e8988d4f4",
+      "size": 6603
     },
     {
       "path": "scripts/runtime.py",
-      "sha256": "e90210ac6146caf92cfd27116878c4c6e89508fa7aa9e786d6e2f6bc8cc12afc",
-      "size": 6818
+      "sha256": "0b6d751961394a5f88feb9001157a6ea515ffaec7fbd5e0cbd78c5d56265ed6c",
+      "size": 7114
     },
     {
       "path": "scripts/setup_env.py",
@@ -267,13 +347,13 @@
     },
     {
       "path": "scripts/story.py",
-      "sha256": "74ef5231ba43c896646f687a5d546b983f0244927234aa62045e8bfa0d8fbc28",
-      "size": 17973
+      "sha256": "0d825fc22111990920ed2639c4dfaa81b6c1665807ae491c02a606d5bb3681bc",
+      "size": 18635
     },
     {
       "path": "scripts/surfaces.py",
-      "sha256": "7e11777b5fa1a277452cbcee326def841e1d374c5205791399228dc535df4fa8",
-      "size": 14745
+      "sha256": "224ef9c30f6f9c02a8fb28020f5a5572fab6320fef3529ae36997927e24ba5d3",
+      "size": 14983
     },
     {
       "path": "scripts/titles.py",
@@ -282,8 +362,8 @@
     },
     {
       "path": "tests/smoke.py",
-      "sha256": "6e5ea000414e8be6aebc85c9ae20928b5d5c1e0e116ee119b6d1c05bbaadd2be",
-      "size": 3265
+      "sha256": "9ef54f142b58cd239633b0517ea18dac6f7b5793988c5736e81013cff71ccdea",
+      "size": 3812
     },
     {
       "path": "tests/test_building.py",
@@ -292,19 +372,19 @@
     },
     {
       "path": "tests/test_release.py",
-      "sha256": "6e245399d78a4e7a44bdc2ae4460e3d5c2089424ca98eb722991a892d6f847b8",
-      "size": 7279
+      "sha256": "244dedc1912cba00b670d92da66ac746307245fe31709659904e164583a35ef1",
+      "size": 7357
     },
     {
       "path": "tests/test_video.py",
-      "sha256": "54a5a3ab23abb922cdf67f6c7e73c2c58a3e9737f1d0f57841e6d0a3daf95192",
-      "size": 8426
+      "sha256": "c11e2ce0831f15292c477af094bd2df6d27d7ac89c5c685bbe4adedbc943ea9d",
+      "size": 9749
     }
   ],
-  "format": "campus-studio/1",
+  "format": "campus-studio/2",
   "mark": "Polaris_Limerence",
-  "public_key_sha256": "e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea",
-  "signature": "ed25519",
-  "tool_version": "1.0.0",
+  "public_key_sha256": "935944259d7c00663e975b2f1c47f217e95170c9beaccdf29c9c494c0fbcaafe",
+  "signature": "Polirence-Proof/v1",
+  "tool_version": "1.1.0",
   "type": "skill"
 }

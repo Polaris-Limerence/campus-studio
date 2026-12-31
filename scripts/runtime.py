@@ -32,6 +32,11 @@ def blender_path(option=None):
         Path(os.environ.get("PROGRAMFILES", "C:/Program Files")) / "Blender Foundation",
         Path("/Applications"),
     ]
+    if os.name == "nt":
+        roots += [
+            Path(HOME.anchor) / "Program Files" / "Blender Foundation",
+            Path(Path.cwd().anchor) / "Program Files" / "Blender Foundation",
+        ]
     for root in roots:
         for pattern in ["Blender */blender.exe", "Blender*.app/Contents/MacOS/Blender"]:
             hit = sorted(root.glob(pattern), reverse=True)
@@ -153,6 +158,7 @@ def inside_blender(task, args, job, work):
         env.pop(key, None)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["BLENDER_USER_CONFIG"] = str(work / "blender_config")
+    env["BLENDER_USER_EXTENSIONS"] = str(work / "extensions")
     tail = deque(maxlen=18)
     found = False
     print("  Blender ·", task, flush=True)
@@ -204,10 +210,10 @@ def staging(requested):
     print("已完成", dest)
 
 
-def publish(out, meta, key):
+def publish(out, meta, args):
     save(out / "CAMPUS.json", canonical({"tool": COPY, "watermark": BRAND, **meta}))
-    state = seal(out, key=key)
-    if key:
+    state = seal(out, vault=args.vault, kit=args.kit)
+    if args.vault:
         print("  交付目录已签名，公钥指纹", state["public_key_sha256"])
     else:
         print("  已写入工具署名及摘要清单。本次未签名。")

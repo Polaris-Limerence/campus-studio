@@ -1,5 +1,7 @@
 # 项目输入规范
 
+[写实光影与天气设置](flight.md) 介绍默认 look、米制材质、内嵌双全景、日暮过渡和分镜摄影参数。
+
 Campus Studio 1 · Polaris_Limerence
 
 从 [单楼项目](../assets/minimal.json) 开始最容易。完整示例参见 [两校区](../assets/example.json) 和 [只做视频](../assets/film.json)。以下内容说明输入中的坐标、单位、参数与默认行为。全部文件使用 UTF-8。JSON 不写注释、重复字段、NaN 或 Infinity。

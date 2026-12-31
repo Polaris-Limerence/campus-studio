@@ -109,6 +109,9 @@ def generate(story, by_model, args, work, folder, blend=None):
             "proxy": path.suffix.lower() == ".json",
             "engine": args.engine,
             "device": args.device,
+            "adaptive_flight": bool(args.engine == "cycles" and args.final and args.samples is None),
+            "fps": story["fps"],
+            "motion_blur": getattr(args, "motion_blur", False),
             "samples": args.samples
             if args.samples is not None
             else {"studio": 5, "eevee": 16, "cycles": 24}[args.engine],

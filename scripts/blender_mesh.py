@@ -86,10 +86,16 @@ def write_mesh(name, commands, finish, skin, group, mark, parent):
     polygons = []
     slots = {}
     ids = array("i")
+    from flight_materials import family
+
+    use = parent.get("CS · 用途", "") if parent is not None else ""
+    enhanced = "CS · 光影版本" in bpy.context.scene
+    part = name.split(" · ", 1)[-1]
     for kind, material, params in commands:
         points, faces = primitive(kind, params)
         mat = skin if material == "facade" else material
-        m = slots.setdefault(mat, len(slots))
+        profile = family(mat, material, part, use) if enhanced else None
+        m = slots.setdefault((mat, profile), len(slots))
         k = len(vertices)
         vertices.extend(points)
         polygons.extend(tuple(v + k for v in row) for row in faces)
@@ -97,7 +103,7 @@ def write_mesh(name, commands, finish, skin, group, mark, parent):
     mesh = note(bpy.data.meshes.new(name), mark)
     mesh.from_pydata(vertices, [], polygons)
     for key in slots:
-        mesh.materials.append(finish.material(key))
+        mesh.materials.append(finish.material(*key))
     mesh.polygons.foreach_set("material_index", ids)
     mesh.update()
     ob = attach(name, mesh, group, mark, parent)
@@ -254,7 +260,11 @@ def build_site(plan, site, settings):
     finish = Finishes(tag)
     labels = Labels(settings.get("font"), mark)
     outside = container(tag + " · 景观与街道", root, mark)
-    write_draft(site_mesh(site), tag, "concrete", None, outside, finish, mark, labels)
+    land = site_mesh(site)
+    write_draft(land, tag, "concrete", None, outside, finish, mark, labels)
+    from flight import garden
+
+    garden(land, outside, finish, mark)
     for b in site["buildings"]:
         prefix = b["id"] + " · " + b["name"]
         group = container(prefix, root, mark)
@@ -265,6 +275,10 @@ def build_site(plan, site, settings):
         pivot.rotation_euler.z = math.radians(b["angle"])
         pivot["编号"] = b["id"]
         pivot["楼名"] = b["name"]
+        pivot["CS · 用途"] = b["use"]
+        from flight import library_lights
+
+        library_lights(b, group, pivot)
         pivot["校区"] = tag
         pivot["依据"] = b["source"]
         pivot["CS · 层数"] = b["levels"]
@@ -303,4 +317,9 @@ def build_union(plan, settings, directory, linked):
     if plan["links"]:
         mark = plan["project_id"]
         group = container("CS · 校区连接", bpy.context.scene.collection, mark)
-        write_draft(link_mesh(plan), "LINK", "stone", None, group, Finishes("LINK"), mark, None)
+        from flight import garden
+
+        road = link_mesh(plan)
+        finish = Finishes("LINK")
+        write_draft(road, "LINK", "stone", None, group, finish, mark, None)
+        garden(road, group, finish, mark)

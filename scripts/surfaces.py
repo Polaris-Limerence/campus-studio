@@ -58,6 +58,9 @@ PALETTE = {
     "tree3": "466e55",
     "tree4": "83a465",
     "trunk": "705443",
+    "leaf": "598443",
+    "blade": "709745",
+    "petal": "ed9e97",
     "asphalt": "49545a",
     "curb": "bec2ba",
     "paving": "cec7b4",
@@ -185,12 +188,13 @@ class Finishes:
         self.tag = tag
         self.cache = {}
 
-    def material(self, key):
-        if key in self.cache:
-            return self.cache[key]
+    def material(self, key, family=None):
+        identity = (key, family)
+        if identity in self.cache:
+            return self.cache[identity]
         color = linear(PALETTE.get(key, key))
         mat = bpy.data.materials.new(self.tag + " · " + key)
-        self.cache[key] = mat
+        self.cache[identity] = mat
         mat["工具署名"] = BRAND
         mat.use_nodes = True
         mat.diffuse_color = color
@@ -343,4 +347,8 @@ class Finishes:
                 sheen.inputs["To Min"].default_value = max(0.08, rough - 0.103)
                 sheen.inputs["To Max"].default_value = min(0.963, rough + 0.099)
             tree.links.new(sheen.outputs[0], bs.inputs["Roughness"])
+        if family:
+            from flight_materials import overlay
+
+            overlay(mat, family, color)
         return mat

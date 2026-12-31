@@ -10,9 +10,8 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-from campus_core import WEATHERS, Problem
+from campus_core import Problem
 from provenance import BRAND, COPY, canonical, save
-from surfaces import WEATHER
 
 UP = Vector((0.0, 0.0, 1.0))
 ZERO = Vector((0.0, 0.0, 0.0))
@@ -55,7 +54,16 @@ def options(sc, job):
     render.use_stamp = False
     render.use_border = False
     render.use_sequencer = False
-    render.use_compositing = False
+    native = "10 飞行光影" in sc and "11 写实面材" in sc
+    render.use_compositing = bool(native and engine == "cycles")
+    if native and engine == "cycles":
+        # Avoid rendering to file-output paths encoded in a supplied project.
+        for tree in bpy.data.node_groups:
+            if tree.bl_idname == "CompositorNodeTree" and any(n.type == "OUTPUT_FILE" for n in tree.nodes):
+                raise Problem("请先在摄影副本移除额外的文件输出节点，再使用合成。")
+        render.image_settings.color_depth = "16"
+        if "CS · 帧频" in sc:
+            sc["CS · 帧频"] = float(job["fps"])
     render.use_multiview = False
     render.use_simplify = False
     if hasattr(render, "use_motion_blur"):
@@ -93,7 +101,10 @@ def options(sc, job):
         sc.cycles.samples = job["samples"]
         sc.cycles.use_denoising = True
         sc.cycles.use_adaptive_sampling = True
-        sc.cycles.max_bounces = 6
+        if native:
+            sc.cycles.adaptive_min_samples = min(8, job["samples"])
+        else:
+            sc.cycles.max_bounces = 6
         sc.cycles.device = "CPU"
         if job.get("device", "cpu") != "cpu":
             pref = bpy.context.preferences.addons["cycles"].preferences
@@ -308,12 +319,15 @@ def render_sequence(job, sc):
     options(sc, job)
     meta = {}
     sc["CS · 视频署名"] = BRAND
-    home = sc.get(WEATHER)
+    from flight_film import FilmLook, animate_shutter
+
+    look = FilmLook(sc)
     camera = bpy.data.cameras.new("制作镜头 · " + BRAND)
     camera.clip_start = 0.043
     camera.clip_end = 100000.0
     camera.sensor_width = 36.0
     cam = bpy.data.objects.new("摄影机 · " + BRAND, camera)
+    cam.rotation_mode = "QUATERNION"
     sc.collection.objects.link(cam)
     sc.camera = cam
     directory = Path(job["frames_dir"])
@@ -322,22 +336,33 @@ def render_sequence(job, sc):
     count = 0
     for cut in job["cuts"]:
         print("SHOT", cut["n"], cut["type"], cut["model"], len(cut["frames"]), "frames", flush=True)
-        if cut.get("weather") and home is None:
-            raise Problem("指定了天气但场景没有 CS 天气属性。")
-        if home is not None:
-            sc[WEATHER] = WEATHERS.index(cut["weather"]) + 1 if cut.get("weather") else int(home)
-            sc.update_tag()
-            sc.frame_set(sc.frame_current)
+        look.reset(cut)
+        if job.get("adaptive_flight") and "10 飞行光影" in sc:
+            use = cut.get("building", {}).get("use")
+            sc.cycles.samples = {"library": 60, "gate": 37}.get(
+                use, 40 if cut["type"] in ("fly", "flight", "orbit") else 34
+            )
+        cam.animation_data_clear()
+        camera.animation_data_clear()
+        sc.render.use_motion_blur = False
         camera.shift_x = 0.0
         camera.shift_y = 0.0
         camera.sensor_fit = "AUTO"
         camera.sensor_width = 36.0
         draw = action(cam, cut, index, job["width"] / job["height"], sc)
+        shutter = animate_shutter(sc, cam, cut, draw) if job.get("motion_blur") else {}
         for frame in cut["frames"]:
             span = cut["limit"] - cut["first"] - 1
             t = (frame - cut["first"]) / span if span > 0 else 0.5
-            draw(t)
+            if cut["type"] != "camera" and (look.managed or shutter):
+                sc.frame_set(frame + 1)
+            if not shutter:
+                draw(t)
             sc.camera = cam
+            look.frame(cut, t)
+            if shutter:
+                sc.render.use_motion_blur = True
+                sc.render.motion_blur_shutter = shutter[frame]
             bpy.context.view_layer.update()
             active = next((r for r in job["labels"] if r["start"] <= frame < r["end"]), None)
             record = label_position(sc, cam, index, active) if active else {}
@@ -351,7 +376,12 @@ def render_sequence(job, sc):
                 lens=round(camera.lens, 3),
                 projection=camera.type,
                 orthographic_scale=round(camera.ortho_scale, 5) if camera.type == "ORTHO" else None,
-                weather=int(sc.get(WEATHER, 1)),
+                weather=look.current_weather(),
+                dusk=sc.get("12 日暮过渡"),
+                exposure=sc.get("14 摄影补偿"),
+                shutter=shutter.get(frame),
+                samples=sc.cycles.samples if job["engine"] == "cycles" else job["samples"],
+                compositing=sc.render.use_compositing,
             )
             meta[str(frame)] = record
             path = directory / f"{frame:08d}.png"

@@ -47,6 +47,40 @@ def simple_video(**values):
 
 
 class ShotList(unittest.TestCase):
+    def test_flight_profile(self):
+        from campus_core import look_settings
+
+        settings = look_settings({})
+        self.assertEqual((settings["profile"], settings["garden"], settings["wind"]), ("flight", 1, 3.6))
+        for bad in (
+            {"dusk": 1.1},
+            {"garden": 1.5},
+            {"wind": -1},
+            {"flight": 1},
+            {"profile": "?"},
+            {"exposure": 5},
+            {"sky": 1},
+        ):
+            with self.subTest(settings=bad), self.assertRaises(Problem):
+                look_settings({"look": bad})
+        self.assertEqual(look_settings({"look": {"profile": "classic"}})["profile"], "classic")
+
+    def test_day_to_dusk(self):
+        raw = simple_video()
+        shot = raw["video"]["shots"][0]
+        shot.update(dusk=[0, 0.8], exposure=0.15)
+        first = compile_story(raw, Path("."), options())["cuts"][0]
+        self.assertEqual((first["dusk"], first["weather"], first["exposure"]), ([0, 0.8], "clear", 0.15))
+        for bad in (
+            {"dusk": [0, 1, 2]},
+            {"dusk": -0.01},
+            {"dusk": [False, 1]},
+            {"weather": "rain", "dusk": 0.5},
+        ):
+            with self.subTest(shot=bad), self.assertRaises(Problem):
+                shot.update(bad)
+                compile_story(raw, Path("."), options())
+
     def test_foreign_plan_as_data(self):
         camera = {
             "机位代号": "H05",

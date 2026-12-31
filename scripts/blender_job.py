@@ -111,7 +111,11 @@ def begin(plan, sites, mode):
     sc.render.use_simplify = False
     sc.render.film_transparent = False
     set_stamp(sc, mark)
-    weather(sc, plan["weather"])
+    from flight import setup
+
+    light = weather(sc, plan["weather"])
+    frame_scene(sc, sites, mark)
+    setup(sc, plan["look"], light)
     if plan.get("context_ground"):
         from geometry import Draft
         from blender_mesh import container, write_mesh
@@ -135,7 +139,6 @@ def begin(plan, sites, mode):
             solid=False,
         )
         write_mesh("远景草地", g.parts["外观"], Finishes("远景"), "meadow", terrain, mark, None)
-    frame_scene(sc, sites, mark)
     txt = note(bpy.data.texts.new("使用说明 · " + BRAND), mark)
     txt.use_fake_user = True
     txt.write(
@@ -148,6 +151,8 @@ def begin(plan, sites, mode):
                 "选中楼栋空物体，查看自定义属性中的来源。展开楼层可分别隐藏门窗、家具或楼板。",
                 "在场景属性下方找到 CS · 天气。请在渲染模式查看材质变化。",
                 "1 晴　2 云　3 阴　4 薄雾　5 日落　6 雨后　7 夜。",
+                "飞行版 10/11 切换光影与面材。晴天调 12 日暮过渡 0 到 1。13 园林，14 补偿 EV。",
+                "04 风速控制云影与水纹，06 地面积水为负值时跟随天气。",
                 "联动版从同目录的单校区文件引用集合。保留整组文件名和相对位置。",
                 "独立版中的校区与联动版同源，自生成时起可单独编辑和搬动。",
                 "室内按给定尺寸与用途生成。实际房间及未测量细节需现场核实。",
@@ -287,7 +292,10 @@ def status(sc, job, row, sites, models):
                     "rays": rays,
                 }
             )
+    from flight import inspect_look
+
     checks.update(
+        look=inspect_look(sc),
         file=row["file"],
         mode=sc["CS · 模式"],
         metres_per_unit=1,
@@ -379,6 +387,12 @@ def inspect(job):
                 "tool": COPY,
                 "source": source.name,
                 "scene": scene.name,
+                "look": scene.get("CS · 光影版本", "1.9-native" if "10 飞行光影" in scene else "classic"),
+                "weather_control": "CS · 天气"
+                if WEATHER in scene
+                else "01 天气预设"
+                if "01 天气预设" in scene
+                else None,
                 "units": scene.unit_settings.system,
                 "scale": scene.unit_settings.scale_length,
                 "blender": bpy.app.version_string,

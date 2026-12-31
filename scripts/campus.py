@@ -18,15 +18,10 @@ from provenance import (
     BRAND,
     COPY,
     HOME,
-    TRUST,
-    backup_key,
     canonical,
-    fingerprint,
-    new_key,
     read_json,
     save,
     seal,
-    trusted,
     verify,
     verify_asset,
 )
@@ -62,9 +57,16 @@ def options():
     def source(p):
         p.add_argument("project", help="project.json 或所在项目目录")
 
+    def kit_options(p, vault=False):
+        p.add_argument("--kit", help="原版 PolirenceKit-AI.zip 路径，默认找工具同级目录或 POLIRENCE_KIT")
+        if vault:
+            p.add_argument(
+                "--vault", required=vault == "required", help="经本人授权的本机 Polirence-Owner 目录路径"
+            )
+
     def destination(p, required=True):
         p.add_argument("--out", "-o", required=required, help="新建输出目录，拒绝覆盖已有文件")
-        p.add_argument("--key", help="可选的本机签名私钥路径，禁止将私钥放入项目或公开目录")
+        kit_options(p, True)
 
     def deps(p):
         p.add_argument("--blender", help="Blender 可执行文件，也可设置 BLENDER_EXE")
@@ -86,7 +88,16 @@ def options():
                 default="studio",
                 help="预览、实时或路径追踪",
             )
-            p.add_argument("--samples", type=positive(1, 4096), help="采样数，默认 5 / 16 / 24")
+            p.add_argument(
+                "--motion-blur",
+                action="store_true",
+                help="Cycles 连续运镜按画面速度测量快门，静帧与快检关闭",
+            )
+            p.add_argument(
+                "--samples",
+                type=positive(1, 4096),
+                help="采样数，默认 5 / 16 / 24。飞行版 Cycles --final 按镜头使用 34 至 60",
+            )
             p.add_argument(
                 "--device",
                 choices=["cpu", "optix", "cuda", "hip", "metal", "oneapi"],
@@ -158,34 +169,35 @@ def options():
         action="append",
         help="按代号指定模型，可重复，例如 --model H=东校区.blend。快检也可以传场景索引",
     )
-    p = cmd("keygen", "为自己的版本生成新的 Ed25519 密钥对，不改变发布者公钥")
-    p.add_argument("--secret", required=True, help="从未使用过的私钥路径，放在仓库外")
-    p.add_argument("--public", required=True, help="新公钥 .pub 路径")
-    p.add_argument(
-        "--windows", action="store_true", help="用当前 Windows 账户保护私钥，默认加密 PEM 需交互口令"
-    )
-    p = cmd("backup-key", "把本机私钥另存为口令加密的跨平台备份")
-    p.add_argument("--key", required=True, help="原私钥路径")
-    p.add_argument("--out", required=True, help="全新的私钥备份路径，放在仓库外")
-    p = cmd("seal", "制作文件清单，给明示的发布副本签名")
-    p.add_argument("directory", help="校园交付目录，或配合 --source 指定 Skill 根目录")
-    p.add_argument("--source", action="store_true", help="签名 Skill 源码树")
-    p.add_argument("--replace", action="store_true", help="明确替换当前清单，发布前须复核更改")
-    p.add_argument("--key", required=True, help="发布者本机私钥路径")
+    p = cmd("seal", "用 Polirence 签署完整文件清单")
+    p.add_argument("directory")
+    p.add_argument("--source", action="store_true", help="签名 Skill 源码目录，跳过顶层 .git")
+    p.add_argument("--replace", action="store_true", help="在新发布副本替换旧清单")
+    kit_options(p, "required")
+    for action, helptext in [
+        ("encrypt", "使用 Polirence 为 Polaris_Limerence 加密文件或文件夹"),
+        ("decrypt", "所有者解密密文到新文件"),
+        ("sign", "为本地文件签发独立 Polirence 凭证"),
+    ]:
+        p = cmd(action, helptext)
+        p.add_argument("file")
+        p.add_argument("--out", "-o", required=True)
+        kit_options(p, False if action == "encrypt" else "required")
+    p = cmd("verify-proof", "直接验证文件与独立 Polirence 凭证")
+    p.add_argument("file")
+    p.add_argument("--proof", required=True)
+    p.add_argument("--fingerprint")
     p = cmd("verify", "核对清单签名和目录中每个文件")
     p.add_argument("directory")
-    p.add_argument("--public", default=str(TRUST), help="可信发布者公钥，默认为随包公钥")
     p.add_argument("--fingerprint", help="从独立渠道取得的公钥 SHA-256 指纹")
     p.add_argument("--file", help="仅比对单个文件是否在可信签名内，支持文件改名后核对")
     p.add_argument("--allow-unsigned", action="store_true", help="也允许校对未签名目录的文件摘要")
     p = cmd("pack", "先核验再打包，只收入清单文件、清单和签名")
     p.add_argument("directory")
     p.add_argument("--out", "-o", required=True, help="待发布目录外新的 .zip 文件")
-    p.add_argument("--public", default=str(TRUST), help="可信公钥")
     p.add_argument("--fingerprint", help="从独立渠道取得的指纹")
     p.add_argument("--allow-unsigned", action="store_true", help="允许对已核对摘要的未签名项目打包")
-    p = cmd("fingerprint", "显示指定或随包公钥的 SHA-256 指纹")
-    p.add_argument("--public", default=str(TRUST))
+    p = cmd("fingerprint", "核验 Polirence 公开身份与收件人指纹")
     return parser
 
 
@@ -215,7 +227,7 @@ def inspect(args):
         print(
             f"  {info['objects']} 个对象，{len(info['anchors'])} 个锚点或记录，{len(info['cameras'])} 台相机。"
         )
-        publish(out, {"mode": "inspect", "file": source.name}, args.key)
+        publish(out, {"mode": "inspect", "file": source.name}, args)
 
 
 def project_action(args):
@@ -242,11 +254,15 @@ def project_action(args):
         plan = compile_plan(raw, None if args.command == "audit" else root)
         data = register(plan)
     if args.command == "validate" and not args.out:
-        if args.key:
+        if args.vault:
             raise Problem("要对核查结果签名，请同时指定 --out。")
         return
     if getattr(args, "proof", False) and getattr(args, "final", False):
         raise Problem("--proof 与 --final 请选用其中一个。")
+    if getattr(args, "motion_blur", False) and (
+        args.engine != "cycles" or args.proof or args.command == "build" and not args.film
+    ):
+        raise Problem("--motion-blur 仅适用于 --engine cycles 的连续影片，不能与 --proof 同用")
     if getattr(args, "device", "cpu") != "cpu" and args.engine != "cycles":
         raise Problem("--device 需配合 --engine cycles 使用")
     if (
@@ -302,10 +318,11 @@ def project_action(args):
                     "建议先打开 " + master.name + "。建筑按编号和楼层组织。\n"
                     "联动版应与全部单校区文件放在同一目录。用独立版可单文件搬运。\n"
                     "场景自定义属性 CS · 天气 有 1 至 7 个选项，在渲染模式查看。\n"
+                    "飞行版请用 Cycles 看 10 至 14。在晴天将 12 从 0 调到 1 检查日暮过渡。\n"
                     "浏览器打开 房间导览.html，可选楼层、搜索房号或用途。具体假设见 建筑与参考依据.csv。\n"
                     "发布清单变动后将无法通过原验签，编辑请先另存副本。\n",
                 )
-        publish(out, meta, args.key)
+        publish(out, meta, args)
 
 
 def run(args):
@@ -322,32 +339,45 @@ def run(args):
         convert(args)
     elif cmd == "inspect":
         inspect(args)
-    elif cmd == "keygen":
-        print("新公钥指纹", new_key(args.secret, args.public, args.windows))
-    elif cmd == "backup-key":
-        print("备份完成，公钥指纹", backup_key(args.key, args.out))
+    elif cmd in ("encrypt", "decrypt", "sign"):
+        from polirence_bridge import operate
+
+        print(
+            "Polirence · " + BRAND,
+            operate(cmd, args.file, args.out, kit=args.kit, vault=getattr(args, "vault", None)),
+        )
+    elif cmd == "verify-proof":
+        from polirence_bridge import verify_proof
+
+        info = verify_proof(args.file, args.proof, args.fingerprint)
+        print("凭证与文件匹配", info["author"], info["key"])
     elif cmd == "pack":
         from distribute import package
 
         print(
             "已复核并打包",
-            package(args.directory, args.out, args.public, args.fingerprint, args.allow_unsigned),
+            package(args.directory, args.out, args.fingerprint, args.allow_unsigned),
         )
     elif cmd == "fingerprint":
-        print(fingerprint(trusted(args.public)))
+        from polirence_bridge import PIN, RECIPIENT, identity
+
+        identity()
+        print(BRAND, "Polirence Ed25519", PIN, "age recipient", RECIPIENT)
     elif cmd == "seal":
-        info = seal(args.directory, args.key, args.source, args.replace)
+        info = seal(args.directory, args.vault, args.source, args.replace, args.kit)
         print(f"已签名 {len(info['files'])} 个文件　{info['public_key_sha256']}")
     elif cmd == "verify":
         if args.file:
             if args.allow_unsigned:
                 raise Problem("单文件核对必须有可信签名")
-            names = verify_asset(args.directory, args.file, args.public, args.fingerprint)
+            names = verify_asset(args.directory, args.file, args.fingerprint)
             print("已核对签名及单文件，原始文件名", "、".join(names))
             return
-        info = verify(args.directory, args.public, args.allow_unsigned, args.fingerprint)
+        info = verify(args.directory, args.allow_unsigned, args.fingerprint)
         print(
-            "签名与文件均通过" if info["signature"] == "ed25519" else "摘要匹配，未签名，无法据此确认身份",
+            "签名与文件均通过"
+            if info["signature"] == "Polirence-Proof/v1"
+            else "摘要匹配，未签名，无法据此确认身份",
             len(info["files"]),
             "个文件",
             info.get("public_key_sha256") or "",

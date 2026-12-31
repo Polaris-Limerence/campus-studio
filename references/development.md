@@ -17,7 +17,8 @@ Campus Studio · Polaris_Limerence
 | `story.py`、`importer.py`、`motion.py` | 输入表、镜头、累计帧边界和相机轨迹 |
 | `blender_film.py`、`layout.py` | 三维渲染和基于索引的纯 Python 机位预演 |
 | `film.py`、`titles.py` | 帧合成、标题、实拍对照、字幕与封面、音轨处理和逐帧解码核对 |
-| `provenance.py`、`distribute.py` | 摘要清单、独立公钥、加密私钥、发布签名、单文件比对和 ZIP 复核 |
+| `provenance.py`、`polirence_bridge.py`、`distribute.py` | 签名清单、Polirence 公共核验、调用经核对的原版工具、ZIP 复核 |
+| `flight*.py` | v1.9 材质节点、双全景、树冠叶脉、合成器、日暮过渡和快门 |
 | `assets/editor.html`、`assets/routes.html` | 零在线依赖的描图与室内路线界面，模板在运行时注入转义后的 JSON |
 | `assets/example.json`、`minimal.json`、`film.json`、`layout.json`、`tables/` | 双校区、单楼、机位、索引和两类生产表的虚构夹具 |
 | `tests/` | 普通 Python 单元测试和可手动执行的 Blender 集成检查 |
@@ -46,7 +47,7 @@ python -B tests/smoke.py --work-root ../campus-tests
 
 1. 普通 Python 测试覆盖标尺比例、方向、经纬度、负值和错误输入、楼栋相交、不同用途、入口到房间的图连通、门宽与落脚面、主动添加的障碍和洞口。
 2. 影片测试检查逐镜和航拍数据、时码转换、累计帧边界、跨模型切镜、轨迹、分辨率限制、禁止越界的照片和音轨、缺失房间与误用预演索引。
-3. 发布测试仅用临时密钥，覆盖错误公钥、文件改名、新增、删除、同长内容替换、改清单、改签名、未签名状态、独立收据、密钥排除与 ZIP 内容。Windows 额外验证 DPAPI。
+3. 单元测试使用原版工具包凭证和隔离的临时签名样本，覆盖错误指纹、改名、同长替换、改清单、未签名状态、密钥排除与 ZIP 内容。测试不读取本机所有者密钥。
 4. `tests/smoke.py` 实际调用 Blender 和 FFmpeg，生成快检，复核四个 .blend、房间数、相对库与视频解码。压缩、换路径解压、重开场景并核对报告。最后导入两套虚构 CSV 并测试索引预演。
 5. 人工检查至少覆盖一个正门、门牌、楼梯平台、室内转角、运行中的天气驱动、拍摄首尾和横竖封面。使用浏览器验证打点、拖拽、复核线、撤销、JSON 导出与载入，以及跨楼层导航。交付前只在自己的副本上做破坏性测试。
 

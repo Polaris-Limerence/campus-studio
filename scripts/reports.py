@@ -172,6 +172,7 @@ def reports(plan, data, out):
         "version": plan["version"],
         "edition": plan["edition"],
         "origin": plan["origin"],
+        "look": plan["look"],
         "sites": [
             {k: s[k] for k in ("id", "name", "offset", "location", "extent", "calibration") if k in s}
             for s in plan["sites"]

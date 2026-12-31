@@ -1,5 +1,7 @@
 # 拍摄校园介绍片
 
+[写实光影与天气设置](flight.md) 介绍默认 look、米制材质、内嵌双全景、日暮过渡和分镜摄影参数。
+
 Campus Studio · Polaris_Limerence
 
 既可以从 [校园工程](../assets/example.json) 生成模型与影片，也可以保留已经建好的 .blend，单独剪辑出片。命令在仓库根目录运行。拍摄使用 Blender 中的真实三维相机。快速的“场景索引”模式只做几何范围与机位预演。

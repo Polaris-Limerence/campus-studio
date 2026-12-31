@@ -18,6 +18,7 @@ def crown(g, center, scale, seed, mat):
     """An irregular solid canopy, with one shared top and base per lobe."""
     x, y, z = center
     rx, ry, rz = scale
+    g.foliage.append((center, scale, int(mat[-1])))
     n = 9
     pts = [(x, y, z - rz)]
     faces = []
@@ -47,6 +48,7 @@ def crown(g, center, scale, seed, mat):
 def tree(g, index, p, rnd):
     x, y, z = p
     h = rnd.uniform(4.3, 7.7)
+    g.foliage.append((p, None, index % 5))
     g.tube("trunk", (x, y, z - 0.13), (x, y, z + h * 0.71), h * 0.036, 9, 0.075, solid=False)
     for j in range(6):
         a = math.tau * j / 6 + rnd.uniform(-0.16, 0.18)

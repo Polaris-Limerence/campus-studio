@@ -6,6 +6,7 @@
   "author": "Polaris_Limerence",
   "credits": "虚构校园 · Campus Studio / Polaris_Limerence",
   "weather": "clear",
+  "look": {"profile":"flight", "dusk":0, "wind":3.6, "garden":1, "wetness":-1},
   "campuses": [
     {
       "id": "A",
@@ -140,7 +141,7 @@
     "height": 720,
     "shots": [
       {"target": "A04", "type": "push", "duration": 3, "caption": "从校门出发", "text": "青榆校区"},
-      {"target": "A01", "type": "orbit", "duration": 4, "caption": "望川图书馆", "text": "沿林荫道，一直走到书架前。"},
+      {"target": "A01", "type": "orbit", "duration": 4, "dusk":[0,1], "caption": "望川图书馆", "text": "沿林荫道，一直走到书架前。"},
       {"target": "A01", "type": "walk", "room": "101", "duration": 10.5, "caption": "综合阅览室", "text": "推门，给阅读留一个下午。"},
       {"target": "A02", "type": "reveal", "duration": 3, "caption": "学思楼", "text": "沿红砖屋脊，越过中轴。"},
       {"target": "B01", "type": "fly", "duration": 3.5, "caption": "石汀书院", "text": "石汀校区"},

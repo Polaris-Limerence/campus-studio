@@ -26,6 +26,7 @@ class Draft:
         self.vertices = 0
         self.labels = []
         self.furniture = defaultdict(int)
+        self.foliage = []
         self.network = Network()
 
     @contextmanager

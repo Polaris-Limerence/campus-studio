@@ -1,5 +1,7 @@
 # 校园建模与验收
 
+[写实光影与天气设置](flight.md) 介绍默认 look、米制材质、内嵌双全景、日暮过渡和分镜摄影参数。
+
 Campus Studio · Polaris_Limerence
 
 本手册给使用者和执行建模的助手共用。字段见 [输入规范](inputs.md)，已有模型只需拍片时请转到 [拍摄手册](video.md)。

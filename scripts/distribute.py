@@ -8,10 +8,10 @@ import tempfile
 import zipfile
 
 from campus_core import output_path
-from provenance import COPY, MANIFEST, SIG, TRUST, Problem, verify, is_link
+from provenance import COPY, MANIFEST, SIG, Problem, verify, is_link
 
 
-def package(folder, output, public=TRUST, expected=None, allow_unsigned=False):
+def package(folder, output, expected=None, allow_unsigned=False):
     root = Path(folder).expanduser()
     if is_link(root):
         raise Problem("打包入口不能是链接")
@@ -23,9 +23,9 @@ def package(folder, output, public=TRUST, expected=None, allow_unsigned=False):
     if Path(output).suffix.lower() != ".zip":
         raise Problem("打包文件名须以 .zip 结尾")
     target = output_path(output)
-    state = verify(root, public=public, expected=expected, allow_unsigned=allow_unsigned)
+    state = verify(root, expected=expected, allow_unsigned=allow_unsigned)
     header = (root / MANIFEST).read_bytes()
-    signed = state["signature"] == "ed25519"
+    signed = state["signature"] == "Polirence-Proof/v1"
     extra = {MANIFEST: header}
     if signed:
         extra[SIG] = (root / SIG).read_bytes()
@@ -46,7 +46,7 @@ def package(folder, output, public=TRUST, expected=None, allow_unsigned=False):
                 # Compressed media are already small. Stream large Blender files without recompression.
                 kind = (
                     zipfile.ZIP_STORED
-                    if path.suffix.lower() in (".blend", ".jpg", ".mp4", ".png")
+                    if path.suffix.lower() in (".blend", ".jpg", ".mp4", ".png", ".hdr")
                     else zipfile.ZIP_DEFLATED
                 )
                 archive.write(path, root.name + "/" + record["path"], compress_type=kind)
@@ -61,7 +61,7 @@ def package(folder, output, public=TRUST, expected=None, allow_unsigned=False):
                         sha.update(block)
                 if sha.hexdigest() != record["sha256"]:
                     raise Problem("ZIP 摘要复核失败 " + record["path"])
-        verify(root, public=public, expected=expected, allow_unsigned=allow_unsigned)
+        verify(root, expected=expected, allow_unsigned=allow_unsigned)
         if target.exists() or target.is_symlink():
             raise Problem("目标已存在 " + str(target))
         temp.rename(target)

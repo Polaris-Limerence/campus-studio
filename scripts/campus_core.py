@@ -252,6 +252,36 @@ def layout_spec(b):
     }
 
 
+def look_settings(raw):
+    block = raw.get("look", {})
+    if not isinstance(block, dict):
+        raise Problem("look 需要 JSON 对象")
+    result = {}
+    fields = {
+        "dusk": (0, 0, 1),
+        "exposure": (0, -4, 4),
+        "wind": (3.6, 0, 60),
+        "haze": (1, 0, 3),
+        "wetness": (-1, -1, 1),
+        "azimuth": (0, -360, 360),
+        "cloud": (1, 0, 1.6),
+        "sun": (1, 0, 4),
+    }
+    for key, (default, lo, hi) in fields.items():
+        result[key] = number(block.get(key, default), "look." + key, lo, hi)
+    result["garden"] = integer(block.get("garden", 1), "look.garden", 0, 2)
+    for key in ("flight", "materials", "library_lights"):
+        result[key] = block.get(key, True)
+        if not isinstance(result[key], bool):
+            raise Problem("look." + key + " 须为布尔值")
+    result["profile"] = block.get("profile", "flight")
+    if result["profile"] not in ("flight", "classic"):
+        raise Problem("look.profile 请选择 flight 或 classic")
+    if set(block) - set(result):
+        raise Problem("未知 look 选项 " + ", ".join(sorted(set(block) - set(result))))
+    return result
+
+
 def compile_plan(raw, root=None):
     if not isinstance(raw, dict) or raw.get("schema") != 1:
         raise Problem("请使用 schema 1 的 project.json")
@@ -278,6 +308,7 @@ def compile_plan(raw, root=None):
         "edition": slug(raw.get("edition", "校园建模"), "版本说明"),
         "author": string(raw.get("author", "未指定"), "作品作者"),
         "weather": weather,
+        "look": look_settings(raw),
         "sites": sites,
         "mark": BRAND,
         "origin": origin,

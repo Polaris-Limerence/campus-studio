@@ -179,6 +179,17 @@ def compile_story(raw, root, args, plan=None, network=None):
         c["weather"] = entry.get("weather", getattr(args, "weather", None)) or video.get("weather")
         if c["weather"] and c["weather"] not in WEATHERS:
             raise Problem("镜头天气不支持 " + str(c["weather"]))
+        if "dusk" in entry or "dusk" in video:
+            t = entry.get("dusk", video.get("dusk"))
+            pair = t if isinstance(t, list) else [t, t]
+            if len(pair) != 2:
+                raise Problem("dusk 需要一个值或起止两值")
+            c["dusk"] = [number(v, "dusk", 0, 1) for v in pair]
+            if c["weather"] and c["weather"] != "clear":
+                raise Problem("日暮过渡请使用 clear，固定日落可直接选 sunset")
+            c["weather"] = "clear"
+        if "exposure" in entry or "exposure" in video:
+            c["exposure"] = number(entry.get("exposure", video.get("exposure")), "exposure", -4, 4)
         if kind == "transition":
             cuts.append(c)
             continue

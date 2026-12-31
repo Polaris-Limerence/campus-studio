@@ -32,4 +32,8 @@ desktop.ini
 *.keystore
 *勿上传*
 !.gitattributes
-!assets/Polaris_Limerence.pub
+*.age
+*.dpapi
+Polirence-Owner/
+*recovery*
+!assets/polirence/Polaris_Limerence.pub

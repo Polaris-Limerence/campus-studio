@@ -1,6 +1,6 @@
 ---
 name: campus-studio
-description: "校园建模与学校介绍片制作。Use when a user wants a real-scale Blender campus or school model from maps, plans or photos, individual and geographically connected campuses, walkable rooms and stairs, weather and street details, or a campus tour film, flyover, shot list, named building overlays, walk-through, model/photo comparison, subtitles, covers or signed releases from campus .blend files and production CSVs. 适用于地图描图、双校区联动、室内通行检查、学校宣传片和校园作品署名验签。"
+description: "校园建模与学校介绍片制作。Use when a user wants a real-scale Blender campus or school model from maps, plans or photos, individual and geographically connected campuses, walkable rooms and stairs, weather and street details, or a campus tour film, flyover, shot list, named building overlays, walk-through, model/photo comparison, subtitles, covers or signed releases from campus .blend files and production CSVs. 适用于地图描图、双校区联动、室内通行检查、学校宣传片和v1.9 飞行光影、材质、日暮过渡和校园作品的 Polirence 加密验签。"
 ---
 
 # Campus Studio
@@ -13,6 +13,7 @@ description: "校园建模与学校介绍片制作。Use when a user wants a rea
 |---|---|
 | 第一次试用 | 运行 `doctor`，再执行 `demo --out ../校园示例 --proof` |
 | 只有地图、照片或建筑表 | 阅读 [建模手册](references/modeling.md)，用 `init` 建项目，按 [输入规范](references/inputs.md) 校准 |
+| 写实光影、天气与拍摄 | 阅读 [飞行光影](references/flight.md)，默认使用双 8K 天空与米制面材，轻量建模可选 classic |
 | 编辑校区、内部、天气、材质或道路 | 加载先前的项目 JSON，记录差异、递增版本，重新生成整组模型 |
 | 已有 .blend，只想做介绍片 | 阅读 [拍摄手册](references/video.md)，`inspect` 后按原始坐标编排镜头，直接 `film` |
 | 有逐镜执行表或航拍表 | 用 `import-plan` 导入，然后 `story` 核对分镜，再做快检和成片 |
@@ -28,12 +29,13 @@ description: "校园建模与学校介绍片制作。Use when a user wants a rea
 6. 先执行 `validate`。按错误定位到楼号、门洞、楼梯或家具，修复几何后再建模。不要为了让结果通过而悄悄关闭室内、缩小检测体、调换校区或伪造比例。
 7. 用同一项目一次 `build`，保证各单校区和合并版同步。联动版须与单校区文件一起移动。独立版可单独分发。只写新目录，只有用户明确要求时才清理旧版本。
 8. 仅要求模型时无需拍片。只要求视频时保留源文件。预览长边不超过 1920，优先 `--proof`。明确要求更高输出再选 `--final --size`。默认静音，只使用用户提供且获准使用的音轨与实拍。
-9. 把作品作者和工具作者分别记录。输出保留 `Polaris_Limerence`。水印可以被编辑，签名能在受信公钥下验证发行副本。不得宣称无法移除。仅在用户授权并明确提供本地密钥路径时使用 `--key`。不读取、复制、提交或显示私钥内容与口令。
+9. 把作品作者和工具作者分别记录。输出保留 `Polaris_Limerence`。水印可以被编辑，签名能在受信公钥下验证发行副本。不得宣称无法移除。仅在用户明确授权本机密钥目录后使用 `--vault`。公钥加密的固定收件人为 Polaris_Limerence，先确认这是用户预期的收件人。公开交付源码和凭证，私密备份使用 .age。不读取、复制、提交或显示私钥内容与口令。
 
 ## 常用命令
 
 ```sh
 python scripts/campus.py doctor
+python scripts/campus.py fingerprint
 python scripts/campus.py init ../校园工程 --name 示例大学 --map ../东区.jpg --map ../西区.jpg
 python scripts/campus.py validate ../校园工程 --out ../通行核对
 python scripts/campus.py build ../校园工程 --out "../双校区 v1.0（校园初版）"

@@ -32,6 +32,17 @@ def run(root):
     reports = read(demo / "模型复检.json")["files"]
     if len(reports) != 4 or reports[-1]["rooms"] != 168 or reports[-1]["dependencies"]:
         raise RuntimeError("合并版数量、房间或自包含检查失败")
+    for report in reports:
+        look = report["look"]
+        if (
+            look["version"] != "1.9"
+            or len(look["packed_skies"]) != 2
+            or look["samples"] != 24
+            or [row[3] for row in look["rig_tests"]][:3] != [4.3, 2.4735, 0.647]
+        ):
+            raise RuntimeError("飞行光影预设、太阳过渡或贴图不匹配")
+    if reports[-1]["look"]["library_lights"] == 0 or reports[-2]["look"] != reports[-1]["look"]:
+        raise RuntimeError("联动与独立版飞行面材或分层照明不同")
     if len(reports[-2]["dependencies"]) != 2:
         raise RuntimeError("联动版依赖异常")
     if read(demo / "成片核对.json")["decoded_frames"] != 72:

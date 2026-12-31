@@ -1,113 +1,54 @@
-# 署名、验签和发布
+# Polirence 签名、验签与加密
 
-Campus Studio · Polaris_Limerence
+校园作品的署名和工具作者分开保存。自 Campus Studio v1.1.0 起，发行签名采用 `Polirence-Proof/v1`，加密由原版 PolirenceKit 调用 age。旧版密钥和凭证只配合 v1.0.0 使用。没有迁移或删除历史密钥的步骤。
 
-这里有两件独立的事。模型和影片能展示工具作者的署名。持有原始签名和可信公钥的人，还可以核对一份文件是否与发布时完全相同。
+## 下载后验证
 
-可编辑的 .blend、公开的代码和导出后的视频都可能被修改。可见水印可以被裁剪，元数据可以被改写。签名不能阻止编辑、重拍、截屏或重新编码，也不能独立证明法律上的权属。它用于判断手头的字节是否匹配某个可信密钥签过的版本。核对时请使用可信的校验程序与独立取得的公钥指纹。
-
-## 署名放在哪里
-
-| 文件 | 包含内容 |
-|---|---|
-| .blend | 分散的三维署名牌、场景与对象自定义属性、网格与材质标记、说明文本、默认渲染署名 |
-| .mp4 | 每帧可见的 `Polaris_Limerence`、封面与片尾、容器元数据。作品作者使用 `author` |
-| 导览、报表、字幕 | 网页署名、CSV 工具署名列、JSON 标识和字幕末行 |
-| 发布副本 | `CAMPUS-MANIFEST.json` 记录相对路径、长度和 SHA-256 摘要。签名版另有 `CAMPUS-MANIFEST.json.sig` |
-
-原项目中的地图、照片与录音保持原始内容，不会主动修改用户的原文件。工具署名不表示工具作者创作或授权了第三方项目。项目 JSON 的 `author` 应填实际作品作者。
-
-## 核对官方发布
-
-发布者的公钥文件为 [Polaris_Limerence.pub](../assets/Polaris_Limerence.pub)。指纹是公钥标准化为 PEM SubjectPublicKeyInfo 后的 SHA-256 十六进制结果。
-
-```text
-e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea
-```
-
-该字符串随仓库一同分发。第一次建立信任时，还应通过独立保存的公钥、可信作者主页或已确认的发布记录比对。若攻击者同时替换程序、公钥和说明，只看同一下载包中的三个文件无法识别这种替换。
+首次运行前请从受信来源取得程序与公钥指纹。完全离线验签需要 `cryptography`，可用 `python scripts/setup_env.py` 配置。以下命令在 Skill 目录运行。
 
 ```sh
 python scripts/campus.py fingerprint
-python scripts/campus.py verify . --fingerprint e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea
-python scripts/campus.py verify ../已签名作品 --fingerprint e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea
+python scripts/campus.py verify . --fingerprint 935944259d7c00663e975b2f1c47f217e95170c9beaccdf29c9c494c0fbcaafe
+python scripts/campus.py verify-proof ../campus-studio-v1.1.0.zip --proof ../campus-studio-v1.1.0.zip.proof.json
 ```
 
-完整核对要求目录中各文件与清单一致。加入、移除、替换或改名文件都会使该项核对失败。源码模式只忽略根目录下真实的 `.git` 目录。为保护原包，建议复制一份再编辑，避免 Blender 自动生成 `.blend1` 备份到已签名目录。
+- `verify .` 先核验 `CAMPUS-MANIFEST.json.proof.json` 对清单的签名，再逐文件比对实际目录。对 Skill 只跳过最外层 `.git` 和清单自身的两个文件。签名后不要再改换行或放入缓存。
+- `verify-proof` 核对单个原始发布文件。GitHub 自动压缩的源码包可能使用不同的外层目录和压缩方式，展开后用 `verify` 核查文件树。
+- `verify ../交付 --file ../另存的楼.blend` 可匹配清单里内容相同的文件。它只确认这一件。
+- 本地默认不签名。`verify ../交付 --allow-unsigned` 只核对摘要。缺失或错误的签名仍会报错。署名或水印可以被编辑，原始签名用来判断发布副本是否完整。
 
-### 只核对一份单独分享的模型或影片
+## 准备本机工具
 
-复制 `CAMPUS-MANIFEST.json` 与 `CAMPUS-MANIFEST.json.sig` 到一个收据目录。把已经改过文件名的 .blend 或 MP4 放在别处也可以。此操作会验证清单签名，按长度和摘要匹配原始记录。
+建模、剪片和上述验签都不依赖外部工具包。要签发凭证或加解密，使用 Python 3.11+ 并提供原版 `PolirenceKit-AI.zip`。可选以下任意一种方式。
+
+1. 在命令后加 `--kit "路径/PolirenceKit-AI.zip"`。
+2. 设置环境变量 `POLIRENCE_KIT` 为该 ZIP 文件路径。
+3. 将该包放在 Skill 同级、用户主目录的 `.campus-studio` 或当前工作目录。不要放进已签名的源码树。
+
+原包 SHA-256 为 `fb21e12b141c311c7faf1d681519b8528c7307fc48121e283e28e9816689f596`。工具核对包摘要、签名和绑定的收件人后，才在临时目录运行原版入口。公开代码只附身份卡、收件人、公钥和工具包凭证。密钥库用命令行参数明确指定，不从项目、CSV 或压缩包中读取。
+
+## 签名发布
+
+仅密钥所有者在可信的本机 Windows 账户执行。示例中的 `../Polirence-Owner` 指向所有者本地的密钥目录。只传目录路径，不在脚本、对话或日志中填写私钥。
 
 ```sh
-python scripts/campus.py verify ../原版收据 --file ../收到的模型.blend --fingerprint e556fdab02d43f4718622a824c0fbb88c5f0c36fe0943375e74dc621c2615aea
+python scripts/campus.py build ../项目 --out ../交付 --vault ../Polirence-Owner
+python scripts/campus.py verify ../交付
+python scripts/campus.py pack ../交付 --out ../校园.zip
+python scripts/campus.py sign ../校园.zip --vault ../Polirence-Owner --out ../校园.zip.proof.json
+python scripts/campus.py verify-proof ../校园.zip --proof ../校园.zip.proof.json
 ```
 
-如果只单独验了这一份文件，其他文件是否完整仍然未知。重新保存或转码后，内容摘要通常会改变。缺少签名和可信公钥时无法验证该文件来自哪个发布者。
+如需重新签署已检查过的发布副本，运行 `seal ../交付 --replace --vault ../Polirence-Owner`。签 Skill 本身加 `--source`。第三方可以在自己的分支独立修改源码，并通过 `pack ../交付 --out ../普通.zip --allow-unsigned` 打包自己的未签名输出。不要让旧凭证继续代表修改后的版本。
 
-### 只检查自己生成的无签名样例
+## 只交给 Polaris_Limerence 的加密副本
+
+**收件人固定为 Polaris_Limerence**，加密公钥 SHA-256 为 `cbbe1f8975c877205453f1ad9397ba25e21eb6aeafc14b3681de739520217cd5`。只有对应的密钥库能解密。加密全程在本机完成，不会自动发送文件。给自己备份前务必确认收件人和恢复能力，保留原件。
 
 ```sh
-python scripts/campus.py verify ../本地样例 --allow-unsigned
+python scripts/campus.py encrypt ../校园.zip --out ../校园.zip.age
+python scripts/campus.py decrypt ../校园.zip.age --vault ../Polirence-Owner --out ../回读.zip
+python scripts/campus.py verify-proof ../回读.zip --proof ../校园.zip.proof.json
 ```
 
-默认不接受未签名清单。`--allow-unsigned` 只放宽未签名目录的摘要核对，不能用于单文件身份核验。公开代码、知道署名文字或持有公钥都不足以签出原发布者的版本。
-
-## 自己的密钥
-
-复用代码的其他作者请创建自己的密钥，另行公布自己的公钥和指纹。不会自动寻找或复制原发布者的私钥。下面的路径是示例，换成受你控制、未参与同步且未纳入版本管理的位置。
-
-### Windows 账户保护
-
-```powershell
-python scripts/campus.py keygen --windows --secret "$HOME/校园密钥/个人.csk" --public "$HOME/校园密钥/个人.pub"
-```
-
-本机方式使用 [Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)，通常与创建时的用户及设备相关。这个账户下运行的其他程序也可能有权解锁密钥。妥善保护账户与设备。在重装、迁移、重大账户变更前先做跨平台备份。
-
-```powershell
-python scripts/campus.py backup-key --key "$HOME/校园密钥/个人.csk" --out "E:/离线备份/个人备份.pem"
-python scripts/campus.py fingerprint --public "$HOME/校园密钥/个人.pub"
-```
-
-备份命令在交互终端要求两次输入独立口令，以加密的 PKCS#8 写入新文件。输入不回显。把口令和备份分开安全保存。恢复时可直接把加密的 .pem 作为 `--key` 参数使用。先在小型副本上试签，比较输出指纹，再处理原设备。切勿把口令写进命令、项目、聊天、截图、环境变量或仓库。
-
-### 跨平台交互口令
-
-```sh
-python scripts/campus.py keygen --secret ../私人目录/publisher.pem --public ../私人目录/publisher.pub
-```
-
-默认创建口令加密的 Ed25519 私钥。代码通过 [cryptography 的 Ed25519 API](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/) 签名和验证，密钥和签名格式交由该库处理。私钥不能放在本工具目录或待发布目录内。没有私钥或备份时无法从公钥恢复签名能力。需要换钥时公布新指纹并保留旧公钥供旧版核对。
-
-## 给作品签名
-
-```sh
-python scripts/campus.py build ../工程 --out ../作品第一版 --key ../私人目录/publisher.pem
-python scripts/campus.py verify ../作品第一版 --public ../私人目录/publisher.pub
-python scripts/campus.py pack ../作品第一版 --public ../私人目录/publisher.pub --out ../作品第一版.zip
-```
-
-`demo`、`validate --out`、`build`、`inspect`、`story` 与 `film` 均可用 `--key`。已有本工具交付目录时，在**准备发布的副本**中确认所有改动，再运行以下命令。
-
-```sh
-python scripts/campus.py seal ../作品副本 --replace --key ../私人目录/publisher.pem
-```
-
-`--replace` 会替换旧清单。它会认可当前文件的内容，使用前必须查看变更。保留此前版本的原清单、签名、可信公钥及发布记录。不要以重新签名的方式掩盖未知来源的文件变化。
-
-## GitHub 发布者清单
-
-1. **只把 `campus-studio` 作为仓库根目录。** 检查仓库文件列表。剔除原校区底图、照片、音频、会议资料、用户导出物、临时渲染、模型缓存、私钥、备份及任何访问令牌。`.gitignore` 和密钥扫描只是补充防线。
-2. 更新代码与文档后运行 [开发检查](development.md)。如果换了发布者，使用自己的公钥进行签名和验证，明确说明与上游的关系。保留原有 MIT 版权与许可声明。
-3. 初次签名可去掉 `--replace`。已有上游清单时，先保留原件，在整理好的源码副本中执行下列步骤。
-
-```sh
-python scripts/campus.py seal . --source --replace --key ../私人目录/publisher.pem
-python scripts/campus.py verify . --public ../私人目录/publisher.pub
-python scripts/campus.py pack . --public ../私人目录/publisher.pub --out ../campus-studio.zip
-```
-
-4. `pack` 先核对来源目录，只打包列入清单的文件、清单和签名，再逐个读取 ZIP 成员核对摘要。只允许明确加 `--allow-unsigned` 时打包本地未签名交付。ZIP 本身不加密。签名针对解压后的内容。
-5. 检查新解压的仓库。保留 `.gitattributes`，避免版本管理工具改变已签名文件的换行。按自己的流程提交源码、创建版本标签并发布。不要把密钥上传给仓库托管服务。另行公布可信公钥指纹。
-6. MIT 允许他人在保留相应许可与版权声明的条件下使用和修改软件，具体条款以 [LICENSE](../LICENSE) 和 [OSI 的 MIT 文本](https://opensource.org/license/mit) 为准。本程序不会限制正常编辑。公开代码与原学校模型、地图或图片的分发授权分别处理。
+目录输入会打成 ZIP 数据流，加密输出名须以 `.zip.age` 结尾。项目仓库请先使用 `pack` 生成干净的 ZIP。解密只输出新文件，不运行或自动解压。密文完整性和作者身份分别检查。公开发布时只选择可公开的原包与凭证，保密交付时只传密文。密钥库、密钥恢复材料、原始校园工程和个人路径一律留在本机。模型另存前还应核查 Blender 的外链、缓存路径和字体。
